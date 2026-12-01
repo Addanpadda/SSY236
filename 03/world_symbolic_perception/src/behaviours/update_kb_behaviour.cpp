@@ -26,14 +26,23 @@ NodeStatus UpdateKBBehaviour::tick()
     std::vector<robot_swiss_knife_msgs::msg::Fluent> scene_symbols;
     this->getInput("scene_symbols", scene_symbols);
 
-    ////////////////////////////////////////////////////////////////////////////////////////////
-    // TODO: Call the service that updates the knowledge base with the contents in scene_symbols
-    ////////////////////////////////////////////////////////////////////////////////////////////
+	auto request = std::make_shared<robot_swiss_knife_msgs::srv::UpdateKB::Request>();
+    request->fluents = scene_symbols;	
 
-    // Add your code here
-
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
+	auto future = this->kb_update_client->async_send_request(request);
+    if (future.wait_for(2s) != std::future_status::ready)
+    {
+        RCLCPP_ERROR(this->node->get_logger(),
+                     "Timed out waiting for %s response.", this->kb_update_srv_name.c_str());
+        return NodeStatus::FAILURE;
+    }
+	
+	auto response = future.get();
+    if (!response->success)
+    {
+        RCLCPP_ERROR(this->node->get_logger(), "Knowledge base update failed.");
+        return NodeStatus::FAILURE;
+    }
     return NodeStatus::SUCCESS;
 }
 
