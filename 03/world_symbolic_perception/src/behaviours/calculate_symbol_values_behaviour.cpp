@@ -16,6 +16,15 @@ NodeStatus CalculateSymbolValuesBehaviour::tick()
     std::vector<world_symbolic_perception::msg::Object> visible_objects;
     this->getInput("visible_objects", visible_objects);
 
+	RCLCPP_INFO(this->node->get_logger(), "Visible objects: %zu", visible_objects.size());
+	for (const auto &obj : visible_objects)
+	{
+		RCLCPP_INFO(this->node->get_logger(),
+			"  %s | center:(%.3f, %.3f, %.3f) | size:(%.3f, %.3f, %.3f)",
+		obj.name.c_str(),
+        obj.bbox.center.position.x, obj.bbox.center.position.y, obj.bbox.center.position.z,
+        obj.bbox.size.x, obj.bbox.size.y, obj.bbox.size.z);
+	}
     std::vector<robot_swiss_knife_msgs::msg::Fluent> scene_symbols;
 
 	//loop over all combinations of objects
