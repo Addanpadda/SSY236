@@ -42,8 +42,8 @@ NodeStatus CalculateSymbolValuesBehaviour::tick()
                 fluent.value = obj2.name;
 
                 robot_swiss_knife_msgs::msg::KnowledgeItem &param = fluent.params.emplace_back();
-                param.type = "Object";
-                param.name = obj1.name;
+                param.name = "Object";
+                param.value = obj1.name;
             }
             if (SymbolLibrary::leftOf(obj1, obj2, this->node)){
                 robot_swiss_knife_msgs::msg::Fluent &fluent = scene_symbols.emplace_back();
@@ -51,8 +51,8 @@ NodeStatus CalculateSymbolValuesBehaviour::tick()
                 fluent.value = obj2.name;
 
                 robot_swiss_knife_msgs::msg::KnowledgeItem &param = fluent.params.emplace_back();
-                param.type = "Object";
-                param.name = obj1.name;
+                param.name = "Object";
+                param.value = obj1.name;
             }
             if (SymbolLibrary::rightOf(obj1, obj2, this->node)){
                 robot_swiss_knife_msgs::msg::Fluent &fluent = scene_symbols.emplace_back();
@@ -60,8 +60,8 @@ NodeStatus CalculateSymbolValuesBehaviour::tick()
                 fluent.value = obj2.name;
 
                 robot_swiss_knife_msgs::msg::KnowledgeItem &param = fluent.params.emplace_back();
-                param.type = "Object";
-                param.name = obj1.name;
+                param.name = "Object";
+                param.value = obj1.name;
             }
 		}
 
