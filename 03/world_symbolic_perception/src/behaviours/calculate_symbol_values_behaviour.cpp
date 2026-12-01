@@ -27,36 +27,33 @@ NodeStatus CalculateSymbolValuesBehaviour::tick()
 			world_symbolic_perception::msg::Object obj2 = visible_objects[jx];
 
 			//check each prediacte
-			if(SymbolLibrary::on(obj1,obj2, this->node)){
-				robot_swiss_knife_msgs::msg::Fluent& fluent = scene_symbols.emplace_back();
-				fluent.name = "on";
-				fluent.value = "true";
-				
-				robot_swiss_knife_msgs::msg::KnowledgeItem& param1 = fluent.params.emplace_back();
-				param1.name = obj1.name;
-				robot_swiss_knife_msgs::msg::KnowledgeItem& param2 = fluent.params.emplace_back();
-				param2.name = obj2.name;
-			}
-			if(SymbolLibrary::leftOf(obj1,obj2, this->node)){
-				robot_swiss_knife_msgs::msg::Fluent& fluent = scene_symbols.emplace_back();
-				fluent.name = "leftOf";
-				fluent.value = "true";
-				
-				robot_swiss_knife_msgs::msg::KnowledgeItem& param1 = fluent.params.emplace_back();
-				param1.name = obj1.name;
-				robot_swiss_knife_msgs::msg::KnowledgeItem& param2 = fluent.params.emplace_back();
-				param2.name = obj2.name;
-			}
-			if(SymbolLibrary::rightOf(obj1,obj2, this->node)){
-				robot_swiss_knife_msgs::msg::Fluent& fluent = scene_symbols.emplace_back();
-				fluent.name = "rightOf";
-				fluent.value = "true";
-				
-				robot_swiss_knife_msgs::msg::KnowledgeItem& param1 = fluent.params.emplace_back();
-				param1.name = obj1.name;
-				robot_swiss_knife_msgs::msg::KnowledgeItem& param2 = fluent.params.emplace_back();
-				param2.name = obj2.name;
-			}
+			if (SymbolLibrary::on(obj1, obj2, this->node)){
+                robot_swiss_knife_msgs::msg::Fluent &fluent = scene_symbols.emplace_back();
+                fluent.name = "on";
+                fluent.value = obj2.name;
+
+                robot_swiss_knife_msgs::msg::KnowledgeItem &param = fluent.params.emplace_back();
+                param.type = "Object";
+                param.name = obj1.name;
+            }
+            if (SymbolLibrary::leftOf(obj1, obj2, this->node)){
+                robot_swiss_knife_msgs::msg::Fluent &fluent = scene_symbols.emplace_back();
+                fluent.name = "leftOf";
+                fluent.value = obj2.name;
+
+                robot_swiss_knife_msgs::msg::KnowledgeItem &param = fluent.params.emplace_back();
+                param.type = "Object";
+                param.name = obj1.name;
+            }
+            if (SymbolLibrary::rightOf(obj1, obj2, this->node)){
+                robot_swiss_knife_msgs::msg::Fluent &fluent = scene_symbols.emplace_back();
+                fluent.name = "rightOf";
+                fluent.value = obj2.name;
+
+                robot_swiss_knife_msgs::msg::KnowledgeItem &param = fluent.params.emplace_back();
+                param.type = "Object";
+                param.name = obj1.name;
+            }
 		}
 
     if (scene_symbols.size() == 0)
