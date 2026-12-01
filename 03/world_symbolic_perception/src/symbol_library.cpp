@@ -35,7 +35,7 @@ bool SymbolLibrary::leftOf(world_symbolic_perception::msg::Object obj1, world_sy
 	//check if objects are the same
 	if(obj1.name == obj2.name)
 		return false;
-
+	
     const auto &c1 = obj1.bbox.center.position;
     const auto &c2 = obj2.bbox.center.position;
 
