@@ -10,27 +10,23 @@ bool SymbolLibrary::on(world_symbolic_perception::msg::Object obj1,
 	if(obj1.name == obj2.name)
 		return false;
 
-	//boundarybox for obj2
-	double obj2_min_x = obj2.pose.position.x - obj2.bbox.size.x/2.0;
-	double obj2_max_x = obj2.pose.position.x + obj2.bbox.size.x/2.0;
-	double obj2_min_y = obj2.pose.position.y - obj2.bbox.size.y/2.0;
-	double obj2_max_y = obj2.pose.position.y + obj2.bbox.size.y/2.0;
+	const auto &c1 = obj1.bbox.center.position;
+    const auto &c2 = obj2.bbox.center.position;
 
-	
-	//check if obj1 is inside obj 2 boundarybox
-	bool in_x = (obj1.pose.position.x >= obj2_min_x) && (obj1.pose.position.x <= obj2_max_x);
-	bool in_y = (obj1.pose.position.y >= obj2_min_y) && (obj1.pose.position.y <= obj2_max_y);
+    double obj2_min_x = c2.x - obj2.bbox.size.x / 2.0;
+    double obj2_max_x = c2.x + obj2.bbox.size.x / 2.0;
+    double obj2_min_y = c2.y - obj2.bbox.size.y / 2.0;
+    double obj2_max_y = c2.y + obj2.bbox.size.y / 2.0;
 
-	//check if obj1 is on top of obj 2
-	
-	double tol = 0.05;
-	double top_obj2 = obj2.pose.position.z + obj2.bbox.size.z/2.0;
-	double bottom_obj1 = obj1.pose.position.z - obj1.bbox.size.z/2.0;
-	bool on_z = std::abs(top_obj2-bottom_obj1)<=tol;
+    bool in_x = (c1.x >= obj2_min_x) && (c1.x <= obj2_max_x);
+    bool in_y = (c1.y >= obj2_min_y) && (c1.y <= obj2_max_y);
 
-	//if inside x and y and on top of z return true otherwise false
-	return in_x && in_y && on_z;
+    double tol = 0.05;
+    double top_obj2 = c2.z + obj2.bbox.size.z / 2.0;
+    double bottom_obj1 = c1.z - obj1.bbox.size.z / 2.0;
+    bool on_z = std::abs(top_obj2 - bottom_obj1) <= tol;
 
+    return in_x && in_y && on_z;
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 }
 
@@ -39,30 +35,24 @@ bool SymbolLibrary::leftOf(world_symbolic_perception::msg::Object obj1, world_sy
 	//check if objects are the same
 	if(obj1.name == obj2.name)
 		return false;
-	
-	//Tolerances
-	double x_tol = 0.1; 
-	double z_tol = 0.05;
 
-	//check if left of on y axis
-	double obj1_right_y = obj1.pose.position.y - obj1.bbox.size.y/2.0;
-	double obj2_left_y = obj2.pose.position.y + obj2.bbox.size.y/2.0;
-	bool is_left = obj1_right_y>=obj2_left_y;
+    const auto &c1 = obj1.bbox.center.position;
+    const auto &c2 = obj2.bbox.center.position;
 
-	//Check x
-	bool x_align = std::abs(obj1.pose.position.x-obj2.pose.position.x)<=x_tol;
+    double x_tol = 0.6;
+    double z_tol = 0.05;
 
-	//check z alignment
-	double obj1_bot = obj1.pose.position.z - obj1.bbox.size.z/2.0;
-	double obj2_bot = obj2.pose.position.z - obj2.bbox.size.z/2.0;
-	bool z_align = std::abs(obj1_bot-obj2_bot)<=z_tol;
+    double obj1_right_y = c1.y - obj1.bbox.size.y / 2.0;
+    double obj2_left_y = c2.y + obj2.bbox.size.y / 2.0;
+    bool is_left = obj1_right_y >= obj2_left_y;
 
-	return is_left && x_align && z_align;
+    bool x_align = std::abs(c1.x - c2.x) <= x_tol;
 
+    double obj1_bot = c1.z - obj1.bbox.size.z / 2.0;
+    double obj2_bot = c2.z - obj2.bbox.size.z / 2.0;
+    bool z_align = std::abs(obj1_bot - obj2_bot) <= z_tol;
 
-	//
-
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    return is_left && x_align && z_align;
 }
 
 bool SymbolLibrary::rightOf(world_symbolic_perception::msg::Object obj1, world_symbolic_perception::msg::Object obj2, rclcpp::Node::SharedPtr node)
