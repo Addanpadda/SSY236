@@ -1,0 +1,5 @@
+<launch>
+    <node pkg="tiago_the_explorer" exec="tree_executor" output="screen">
+        <param from="$(find-pkg-share tiago_the_explorer)/config/tree_config.yaml"/>
+    </node>
+</launch>
