@@ -7,6 +7,20 @@
                     <!-- TODO: Add new behaviours that would represent the patrolling subtree -->
 
                     <!-- Add your behaviours here -->
+                    <Sequence name="patrolling">
+                        <!-- Choose the next object to visit (round-robin over the target objects) -->
+                        <SelectNextObjectBehaviour name="select_next_object" objects_to_patrol="bowl;coke_can" target_object="{target_object}" />
+                        <!-- Look up the stored proxy pose of the selected object (map -> object transform) -->
+                        <GetObjectPoseBehaviour name="get_object_pose" object_name="{target_object}" reference_frame="map" goal_pose="{goal_pose}" />
+                        <!-- Send the pose as a navigation goal to the ROS navigation stack -->
+                        <SendNavigationGoalBehaviour name="send_navigation_goal" topic_name="/goal_pose" goal_pose="{goal_pose}" />
+                        <!-- Monitor the robot until it reaches the goal; give up if it takes too long -->
+                        <Timeout msec="120000">
+                            <CheckGoalReachedBehaviour name="check_goal_reached" goal_pose="{goal_pose}" distance_tolerance_m="0.3" />
+                        </Timeout>
+                        <!-- Dwell briefly at the object before patrolling to the next one -->
+                        <Sleep msec="3000" />
+                    </Sequence>
 
                     <!--==============================================-->
                     <Sequence>

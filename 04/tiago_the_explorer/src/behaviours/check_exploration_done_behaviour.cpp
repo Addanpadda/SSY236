@@ -55,6 +55,51 @@ NodeStatus CheckExplorationDoneBehaviour::tick()
 
     // Add your code here
 
+    // Ask the KB for all fluent assertions (an empty name means "return everything")
+    auto request = std::make_shared<robot_swiss_knife_msgs::srv::GetFluentAssertions::Request>();
+    request->name = "";
+
+    auto future = this->kb_fluent_assertion_client->async_send_request(request);
+    if (future.wait_for(2s) != std::future_status::ready)
+    {
+        RCLCPP_ERROR(this->node->get_logger(),
+                     "Timed out waiting for %s response.", this->kb_fluent_assertion_srv_name.c_str());
+        return NodeStatus::FAILURE;
+    }
+    auto response = future.get();
+
+    // The exploration is done only if every object we are looking for appears in the KB,
+    // either as the fluent value (e.g. "on" -> value) or as one of the fluent parameters.
+    for (const std::string &object : this->objects_to_find)
+    {
+        bool found = false;
+        for (const auto &fluent : response->fluents)
+        {
+            if (fluent.value == object)
+            {
+                found = true;
+                break;
+            }
+            for (const auto &param : fluent.params)
+            {
+                if (param.value == object)
+                {
+                    found = true;
+                    break;
+                }
+            }
+            if (found) break;
+        }
+
+        if (!found)
+        {
+            return NodeStatus::FAILURE;
+        }
+    }
+
+    RCLCPP_INFO(this->node->get_logger(), "All target objects have been found");
+    return NodeStatus::SUCCESS;
+
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 }
 

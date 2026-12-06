@@ -100,6 +100,34 @@ target_link_libraries(check_exploration_done_plugin ${THIS_PACKAGE_DEPS} "${cpp_
 # TODO: Include your newly added behaviours
 #############################################################
 
+#############################################################
+# Behaviour for selecting the next object to patrol to
+#############################################################
+add_library(select_next_object_plugin SHARED src/behaviours/select_next_object_behaviour.cpp)
+target_compile_definitions(select_next_object_plugin PRIVATE BT_PLUGIN_EXPORT)
+target_link_libraries(select_next_object_plugin ${THIS_PACKAGE_DEPS} "${cpp_typesupport_target}")
+
+#############################################################
+# Behaviour for retrieving a stored object pose from TF
+#############################################################
+add_library(get_object_pose_plugin SHARED src/behaviours/get_object_pose_behaviour.cpp)
+target_compile_definitions(get_object_pose_plugin PRIVATE BT_PLUGIN_EXPORT)
+target_link_libraries(get_object_pose_plugin ${THIS_PACKAGE_DEPS} "${cpp_typesupport_target}")
+
+#############################################################
+# Behaviour for publishing a navigation goal on /goal_pose
+#############################################################
+add_library(send_navigation_goal_plugin SHARED src/behaviours/send_navigation_goal_behaviour.cpp)
+target_compile_definitions(send_navigation_goal_plugin PRIVATE BT_PLUGIN_EXPORT)
+target_link_libraries(send_navigation_goal_plugin ${THIS_PACKAGE_DEPS} "${cpp_typesupport_target}")
+
+#############################################################
+# Behaviour for monitoring whether a goal has been reached
+#############################################################
+add_library(check_goal_reached_plugin SHARED src/behaviours/check_goal_reached_behaviour.cpp)
+target_compile_definitions(check_goal_reached_plugin PRIVATE BT_PLUGIN_EXPORT)
+target_link_libraries(check_goal_reached_plugin ${THIS_PACKAGE_DEPS} "${cpp_typesupport_target}")
+
 
 ##################
 # Behaviour trees
@@ -115,6 +143,10 @@ install(TARGETS
   update_kb_plugin
   store_object_poses_plugin
   check_exploration_done_plugin
+  select_next_object_plugin
+  get_object_pose_plugin
+  send_navigation_goal_plugin
+  check_goal_reached_plugin
   tree_executor
   DESTINATION lib/${PROJECT_NAME}
 )
@@ -127,6 +159,10 @@ install(TARGETS
   update_kb_plugin
   store_object_poses_plugin
   check_exploration_done_plugin
+  select_next_object_plugin
+  get_object_pose_plugin
+  send_navigation_goal_plugin
+  check_goal_reached_plugin
   LIBRARY DESTINATION share/${PROJECT_NAME}/bt_plugins
   ARCHIVE DESTINATION share/${PROJECT_NAME}/bt_plugins
   RUNTIME DESTINATION share/${PROJECT_NAME}/bt_plugins

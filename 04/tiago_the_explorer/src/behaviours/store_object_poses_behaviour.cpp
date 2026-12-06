@@ -25,6 +25,40 @@ NodeStatus StoreObjectPosesBehaviour::tick()
 
     // Add your code here
 
+    // Look up the robot's current pose in the map frame; we store it as a proxy for each object's
+    // location since the robot cannot drive to the object's actual (occupied) position.
+    // We clear the cached transform first so that we can detect a failed lookup.
+    this->transform_stamped = geometry_msgs::msg::TransformStamped();
+    this->get_current_robot_pose();
+    if (this->transform_stamped.header.frame_id.empty())
+    {
+        RCLCPP_WARN(this->node->get_logger(), "Robot pose unavailable; not storing object poses");
+        return NodeStatus::FAILURE;
+    }
+
+    const rclcpp::Time stamp = this->node->get_clock()->now();
+    std::vector<geometry_msgs::msg::TransformStamped> transforms;
+    for (const tiago_the_explorer::msg::Object &obj : visible_objects)
+    {
+        geometry_msgs::msg::TransformStamped t;
+        t.header.stamp = stamp;
+        t.header.frame_id = "map";
+        t.child_frame_id = obj.name;
+        t.transform.translation.x = this->current_robot_pose.position.x;
+        t.transform.translation.y = this->current_robot_pose.position.y;
+        t.transform.translation.z = 0.0;
+        t.transform.rotation = this->current_robot_pose.orientation;
+        transforms.push_back(t);
+
+        RCLCPP_INFO(this->node->get_logger(), "Storing pose (%.2f, %.2f) for object %s",
+                    t.transform.translation.x, t.transform.translation.y, obj.name.c_str());
+    }
+
+    if (!transforms.empty())
+    {
+        this->tf_broadcaster->sendTransform(transforms);
+    }
+
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     return NodeStatus::SUCCESS;

@@ -31,7 +31,23 @@ NodeStatus UpdateKBBehaviour::tick()
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     // Add your code here
+    auto request = std::make_shared<robot_swiss_knife_msgs::srv::UpdateKB::Request>();
+    request->fluents = scene_symbols;	
 
+	auto future = this->kb_update_client->async_send_request(request);
+    if (future.wait_for(2s) != std::future_status::ready)
+    {
+        RCLCPP_ERROR(this->node->get_logger(),
+                     "Timed out waiting for %s response.", this->kb_update_srv_name.c_str());
+        return NodeStatus::FAILURE;
+    }
+	
+	auto response = future.get();
+    if (!response->success)
+    {
+        RCLCPP_ERROR(this->node->get_logger(), "Knowledge base update failed.");
+        return NodeStatus::FAILURE;
+    }
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     return NodeStatus::SUCCESS;
