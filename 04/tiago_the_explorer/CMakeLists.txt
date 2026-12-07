@@ -99,6 +99,9 @@ target_link_libraries(check_exploration_done_plugin ${THIS_PACKAGE_DEPS} "${cpp_
 #############################################################
 # TODO: Include your newly added behaviours
 #############################################################
+find_package(nav_msgs REQUIRED)
+etherfind_package(nav2_msgs REQUIRED)
+find_package(rclcpp_action REQUIRED)
 
 #############################################################
 # Behaviour for selecting the next object to patrol to
@@ -112,7 +115,7 @@ target_link_libraries(select_next_object_plugin ${THIS_PACKAGE_DEPS} "${cpp_type
 #############################################################
 add_library(get_object_pose_plugin SHARED src/behaviours/get_object_pose_behaviour.cpp)
 target_compile_definitions(get_object_pose_plugin PRIVATE BT_PLUGIN_EXPORT)
-target_link_libraries(get_object_pose_plugin ${THIS_PACKAGE_DEPS} "${cpp_typesupport_target}")
+target_link_libraries(get_object_pose_plugin ${THIS_PACKAGE_DEPS} ${nav_msgs_TARGETS} "${cpp_typesupport_target}")
 
 #############################################################
 # Behaviour for publishing a navigation goal on /goal_pose
@@ -126,7 +129,22 @@ target_link_libraries(send_navigation_goal_plugin ${THIS_PACKAGE_DEPS} "${cpp_ty
 #############################################################
 add_library(check_goal_reached_plugin SHARED src/behaviours/check_goal_reached_behaviour.cpp)
 target_compile_definitions(check_goal_reached_plugin PRIVATE BT_PLUGIN_EXPORT)
-target_link_libraries(check_goal_reached_plugin ${THIS_PACKAGE_DEPS} "${cpp_typesupport_target}")
+target_link_libraries(check_goal_reached_plugin ${THIS_PACKAGE_DEPS} rclcpp_action::rclcpp_action ${nav2_msgs_TARGETS} "${cpp_typesupport_target}")
+
+#############################################################
+# Behaviours for autonomous iterative frontier exploration
+#############################################################
+add_library(select_frontier_goal_plugin SHARED src/behaviours/select_frontier_goal_behaviour.cpp)
+target_compile_definitions(select_frontier_goal_plugin PRIVATE BT_PLUGIN_EXPORT)
+target_link_libraries(select_frontier_goal_plugin ${THIS_PACKAGE_DEPS} ${nav_msgs_TARGETS} "${cpp_typesupport_target}")
+
+add_library(monitor_frontier_progress_plugin SHARED src/behaviours/monitor_frontier_progress_behaviour.cpp)
+target_compile_definitions(monitor_frontier_progress_plugin PRIVATE BT_PLUGIN_EXPORT)
+target_link_libraries(monitor_frontier_progress_plugin ${THIS_PACKAGE_DEPS} rclcpp_action::rclcpp_action ${nav_msgs_TARGETS} ${nav2_msgs_TARGETS} "${cpp_typesupport_target}")
+
+add_library(check_frontier_exhausted_plugin SHARED src/behaviours/check_frontier_exhausted_behaviour.cpp)
+target_compile_definitions(check_frontier_exhausted_plugin PRIVATE BT_PLUGIN_EXPORT)
+target_link_libraries(check_frontier_exhausted_plugin ${THIS_PACKAGE_DEPS} "${cpp_typesupport_target}")
 
 
 ##################
@@ -147,6 +165,9 @@ install(TARGETS
   get_object_pose_plugin
   send_navigation_goal_plugin
   check_goal_reached_plugin
+  select_frontier_goal_plugin
+  monitor_frontier_progress_plugin
+  check_frontier_exhausted_plugin
   tree_executor
   DESTINATION lib/${PROJECT_NAME}
 )
@@ -163,6 +184,9 @@ install(TARGETS
   get_object_pose_plugin
   send_navigation_goal_plugin
   check_goal_reached_plugin
+  select_frontier_goal_plugin
+  monitor_frontier_progress_plugin
+  check_frontier_exhausted_plugin
   LIBRARY DESTINATION share/${PROJECT_NAME}/bt_plugins
   ARCHIVE DESTINATION share/${PROJECT_NAME}/bt_plugins
   RUNTIME DESTINATION share/${PROJECT_NAME}/bt_plugins

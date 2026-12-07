@@ -1,29 +1,33 @@
-<root BTCPP_format="4">
+ w<root BTCPP_format="4">
     <BehaviorTree ID="Exploration">
         <RetryUntilSuccessful num_attempts="-1">
             <Sequence>
                 <IfThenElse>
-                    <CheckExplorationDoneBehaviour name="exploration_done_checker" kb_fluent_assertion_srv_name="/kb/get_fluent_assertions" objects_to_find="bowl;coke_can" />
+                    <!-- Switch to patrolling when all target objects are found OR the hard exploration zone limit is reached -->
+                    <Fallback name="check_ready_to_patrol">
+                        <CheckExplorationDoneBehaviour name="exploration_done_checker" kb_fluent_assertion_srv_name="/kb/get_fluent_assertions" objects_to_find="bowl;coke_can;bookshelf;first_2015_trash_can" />
+                        <CheckFrontierExhaustedBehaviour name="check_exploration_limit" exploration_exhausted="{exploration_exhausted}" />
+                    </Fallback>
                     <!-- TODO: Add new behaviours that would represent the patrolling subtree -->
 
                     <!-- Add your behaviours here -->
                     <Sequence name="patrolling">
-                        <!-- Choose the next object to visit (round-robin over the target objects) -->
-                        <SelectNextObjectBehaviour name="select_next_object" objects_to_patrol="bowl;coke_can" target_object="{target_object}" />
-                        <!-- Look up the stored proxy pose of the selected object (map -> object transform) -->
+                        <!-- Choose the next discovered object to visit (continuous round-robin over all KB/TF objects) -->
+                        <SelectNextObjectBehaviour name="select_next_object" objects_to_patrol="bowl;coke_can;bookshelf;first_2015_trash_can" target_object="{target_object}" />
+                        <!-- Look up the stored proxy pose of the selected object and snap to a safe occupancy-grid cell -->
                         <GetObjectPoseBehaviour name="get_object_pose" object_name="{target_object}" reference_frame="map" goal_pose="{goal_pose}" />
                         <!-- Send the pose as a navigation goal to the ROS navigation stack -->
                         <SendNavigationGoalBehaviour name="send_navigation_goal" topic_name="/goal_pose" goal_pose="{goal_pose}" />
                         <!-- Monitor the robot until it reaches the goal; give up if it takes too long -->
-                        <Timeout msec="120000">
-                            <CheckGoalReachedBehaviour name="check_goal_reached" goal_pose="{goal_pose}" distance_tolerance_m="0.3" />
+                        <Timeout msec="90000">
+                            <CheckGoalReachedBehaviour name="check_goal_reached" goal_pose="{goal_pose}" distance_tolerance_m="0.40" />
                         </Timeout>
                         <!-- Dwell briefly at the object before patrolling to the next one -->
                         <Sleep msec="3000" />
                     </Sequence>
 
                     <!--==============================================-->
-                    <Sequence>
+                    <Sequence name="autonomous_frontier_exploration">
                         <!-- We wait for a model states message to be received -->
                         <RetryUntilSuccessful num_attempts="-1">
                             <ModelStatesSubBehaviour name="model_subscriber" topic_name="/gazebo/model_states" latest_objects="{latest_objects}" />
@@ -32,13 +36,42 @@
                             <BoundingBoxSubBehaviour name="bbox_subscriber" topic_name="/gazebo/bounding_boxes" latest_objects="{latest_objects}" />
                         </RetryUntilSuccessful>
                         <IfThenElse>
-                            <!-- We check whether there are any objects nearby -->
-                            <CheckObjectNearbyBehaviour name="check_object_nearby" objects="{latest_objects}" distance_threshold_m="1.0" visible_objects="{visible_objects}" />
-                            <!-- If there are objects, we calculate symbol values and update the knowledge base -->
+                            <!-- We check whether there are any objects nearby (1.35 m keeps TIAGo safely outside table/bookshelf costmap inflation) -->
+                            <CheckObjectNearbyBehaviour name="check_object_nearby" objects="{latest_objects}" distance_threshold_m="1.35" visible_objects="{visible_objects}" />
+                            <!-- If there are objects, we calculate symbol values, update the KB, and store safe proxy poses -->
                             <Sequence>
                                 <CalculateSymbolValuesBehaviour name="calculate_symbol_values" visible_objects="{visible_objects}" scene_symbols="{scene_symbols}" />
                                 <UpdateKBBehaviour name="update_kb" kb_update_srv_name="/kb/update_kb" scene_symbols="{scene_symbols}" />
                                 <StoreObjectPosesBehaviour name="store_object_poses" visible_objects="{visible_objects}" />
+                            </Sequence>
+                            <!-- Continue to autonomous frontier navigation even when no object is currently adjacent -->
+                            <AlwaysSuccess />
+                        </IfThenElse>
+
+                        <!-- Autonomous iterative frontier exploration within a hard bounding-box zone -->
+                        <IfThenElse>
+                            <MonitorFrontierProgressBehaviour name="monitor_frontier"
+                                frontier_goal="{frontier_goal}"
+                                arrival_tolerance_m="0.45"
+                                goal_timeout_sec="25.0" />
+                            <!-- Still driving safely toward the active frontier: tick perception at 4 Hz -->
+                            <Sleep msec="250" />
+                            <!-- Reached frontier (or stalled / startup): select next frontier in iterative zone and send to Nav2 -->
+                            <Sequence name="select_and_send_frontier">
+                                <SelectFrontierGoalBehaviour name="select_frontier"
+                                    latest_objects="{latest_objects}"
+                                    min_x="-2.2" max_x="4.8"
+                                    min_y="-3.8" max_y="2.2"
+                                    initial_radius_m="2.0"
+                                    expansion_step_m="1.5"
+                                    max_frontier_goals="30"
+                                    max_exploration_time_sec="300.0"
+                                    frontier_goal="{frontier_goal}"
+                                    exploration_exhausted="{exploration_exhausted}" />
+                                <SendNavigationGoalBehaviour name="send_frontier_goal"
+                                    topic_name="/goal_pose"
+                                    goal_pose="{frontier_goal}" />
+                                <Sleep msec="250" />
                             </Sequence>
                         </IfThenElse>
                     </Sequence>

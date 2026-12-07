@@ -22,12 +22,34 @@ NodeStatus CalculateSymbolValuesBehaviour::tick()
     // TODO: Copy the implementation of this behaviour from Assignment 3
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+    // Record every newly detected physical object in the knowledge base (even standalone objects
+    // like bookshelf or trash can that don't have a pairwise on/leftOf/rightOf relation yet).
+    for (const auto &obj : visible_objects)
+    {
+        if (obj.name == "ground_plane" || obj.name == "tiago")
+        {
+            continue;
+        }
+        robot_swiss_knife_msgs::msg::Fluent &fluent = scene_symbols.emplace_back();
+        fluent.name = "found";
+        fluent.value = "true";
+
+        robot_swiss_knife_msgs::msg::KnowledgeItem &param = fluent.params.emplace_back();
+        param.name = "Object";
+        param.value = obj.name;
+    }
+
     for(size_t ix = 0; ix < visible_objects.size(); ++ix)
 		for(size_t jx = 0; jx < visible_objects.size(); ++jx){
 			if(ix == jx)
 				continue;
 			tiago_the_explorer::msg::Object obj1 = visible_objects[ix];
 			tiago_the_explorer::msg::Object obj2 = visible_objects[jx];
+			if (obj1.name == "ground_plane" || obj2.name == "ground_plane" ||
+			    obj1.name == "tiago" || obj2.name == "tiago")
+			{
+				continue;
+			}
 
 			//check each prediacte
 			if (SymbolLibrary::on(obj1, obj2, this->node)){

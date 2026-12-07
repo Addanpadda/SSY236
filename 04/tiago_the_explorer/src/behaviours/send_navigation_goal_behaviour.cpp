@@ -22,7 +22,8 @@ bool SendNavigationGoalBehaviour::setMessage(geometry_msgs::msg::PoseStamped& ms
     }
 
     msg = goal_pose;
-    msg.header.stamp = this->node_->get_clock()->now();
+    // Use zero timestamp ("latest available transform") to avoid wall-clock vs Gazebo sim-time skew
+    msg.header.stamp = rclcpp::Time(0, 0);
     if (msg.header.frame_id.empty())
     {
         msg.header.frame_id = "map";

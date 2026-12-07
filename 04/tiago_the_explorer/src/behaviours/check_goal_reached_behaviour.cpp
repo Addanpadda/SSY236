@@ -2,18 +2,50 @@
 #include <behaviortree_ros2/plugins.hpp>
 
 #include <cmath>
+#include <limits>
+
+using namespace std::chrono_literals;
 
 CheckGoalReachedBehaviour::CheckGoalReachedBehaviour(const std::string& name, const NodeConfig& conf, const RosNodeParams& params)
-: StatefulActionNode(name, conf), node(params.nh), distance_tolerance_m(0.3)
+: StatefulActionNode(name, conf),
+  node(params.nh),
+  distance_tolerance_m(0.40),
+  best_distance_m(std::numeric_limits<double>::infinity())
 {
-    this->tf_buffer = std::make_unique<tf2_ros::Buffer>(this->node->get_clock());
+    this->tf_buffer = std::make_unique<tf2_ros::Buffer>(this->node->get_clock(), tf2::durationFromSec(30.0));
     this->tf_listener = std::make_shared<tf2_ros::TransformListener>(*this->tf_buffer);
+
+    this->nav_action_client = rclcpp_action::create_client<nav2_msgs::action::NavigateToPose>(
+        this->node, "/navigate_to_pose");
+    this->stop_vel_pub = this->node->create_publisher<geometry_msgs::msg::Twist>(
+        "/mobile_base_controller/cmd_vel_unstamped", 10);
+
+    // Wake the Behaviour Tree every 200 ms while monitoring is RUNNING
+    this->wakeup_timer = this->node->create_wall_timer(200ms, [this]() {
+        if (this->status() == NodeStatus::RUNNING)
+        {
+            this->emitWakeUpSignal();
+        }
+    });
 }
 
 PortsList CheckGoalReachedBehaviour::providedPorts()
 {
     return { InputPort<geometry_msgs::msg::PoseStamped>("goal_pose"),
-             InputPort<double>("distance_tolerance_m", 0.3, "Distance (in meters) below which the goal is considered reached") };
+             InputPort<double>("distance_tolerance_m", 0.40, "Distance (in meters) below which the goal is considered reached") };
+}
+
+void CheckGoalReachedBehaviour::stop_navigation()
+{
+    if (this->nav_action_client && this->nav_action_client->action_server_is_ready())
+    {
+        this->nav_action_client->async_cancel_all_goals();
+    }
+    if (this->stop_vel_pub)
+    {
+        geometry_msgs::msg::Twist zero_twist;
+        this->stop_vel_pub->publish(zero_twist);
+    }
 }
 
 NodeStatus CheckGoalReachedBehaviour::onStart()
@@ -24,6 +56,9 @@ NodeStatus CheckGoalReachedBehaviour::onStart()
         return NodeStatus::FAILURE;
     }
     this->getInput("distance_tolerance_m", this->distance_tolerance_m);
+
+    this->best_distance_m = std::numeric_limits<double>::infinity();
+    this->last_progress_time = std::chrono::steady_clock::now();
 
     RCLCPP_INFO(this->node->get_logger(),
                 "Monitoring robot arrival at (%.2f, %.2f) within %.2f m.",
@@ -40,6 +75,7 @@ NodeStatus CheckGoalReachedBehaviour::onRunning()
 void CheckGoalReachedBehaviour::onHalted()
 {
     RCLCPP_WARN(this->node->get_logger(), "Goal monitoring was halted before the robot reached the goal.");
+    this->stop_navigation();
 }
 
 NodeStatus CheckGoalReachedBehaviour::check_goal_reached()
@@ -54,25 +90,41 @@ NodeStatus CheckGoalReachedBehaviour::check_goal_reached()
     }
     catch (const tf2::TransformException& ex)
     {
-        RCLCPP_WARN(this->node->get_logger(),
-                    "Could not transform base_link to %s: %s",
-                    goal_frame.c_str(), ex.what());
+        RCLCPP_WARN_THROTTLE(this->node->get_logger(), *this->node->get_clock(), 2000,
+                             "Could not transform base_link to %s: %s",
+                             goal_frame.c_str(), ex.what());
         return NodeStatus::RUNNING;
     }
 
     const double dx = this->goal_pose.pose.position.x - robot_transform.transform.translation.x;
     const double dy = this->goal_pose.pose.position.y - robot_transform.transform.translation.y;
-    const double distance = std::sqrt((dx * dx) + (dy * dy));
+    const double distance = std::hypot(dx, dy);
 
     if (distance < this->distance_tolerance_m)
     {
         RCLCPP_INFO(this->node->get_logger(), "Navigation goal reached (distance: %.2f m).", distance);
+        this->stop_navigation();
         return NodeStatus::SUCCESS;
     }
 
-    RCLCPP_INFO(this->node->get_logger(), "Distance remaining to goal: %.2f m.", distance);
+    const auto now = std::chrono::steady_clock::now();
+    if (distance + 0.04 < this->best_distance_m)
+    {
+        this->best_distance_m = distance;
+        this->last_progress_time = now;
+    }
+    else if (distance < 0.75 && (now - this->last_progress_time) > 10s)
+    {
+        RCLCPP_INFO(this->node->get_logger(),
+                    "Robot settled near goal at %.2f m without closer progress; stopping spin and completing leg.",
+                    distance);
+        this->stop_navigation();
+        return NodeStatus::SUCCESS;
+    }
+
+    RCLCPP_INFO_THROTTLE(this->node->get_logger(), *this->node->get_clock(), 1000,
+                         "Distance remaining to goal: %.2f m.", distance);
     return NodeStatus::RUNNING;
 }
 
 CreateRosNodePlugin(CheckGoalReachedBehaviour, "CheckGoalReachedBehaviour");
-
