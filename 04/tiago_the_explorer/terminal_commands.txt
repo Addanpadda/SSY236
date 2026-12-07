@@ -1,0 +1,92 @@
+# ==============================================================================
+# SSY236 Assignment 04 (tiago_the_explorer) - Reusable Terminal Commands
+# (Includes Bonus Task 2: Bounded Iterative Autonomous Frontier Exploration)
+# ==============================================================================
+# Run the pre-launch block once before starting a fresh test, then open 5
+# separate terminal tabs/windows and paste each block in order (1 -> 5).
+# Keyboard teleop is NO LONGER REQUIRED — TIAGo explores and patrols autonomously!
+# ==============================================================================
+
+
+# ------------------------------------------------------------------------------
+# PRE-LAUNCH CLEANUP & BUILD (run once in any terminal before starting)
+# ------------------------------------------------------------------------------
+pkill -9 -x gzserver 2>/dev/null || true
+pkill -9 -x gzclient 2>/dev/null || true
+systemctl --user start mongod.service
+cd ~/ssy236_ws
+colcon build --packages-select behaviortree_ros2 tiago_the_explorer
+mkdir -p ~/ssy236_ws/install/behaviortree_cpp/share/behaviortree_cpp/bt_plugins
+source ~/ssy236_ws/install/setup.bash
+python3 ~/ssy236_ws/src/kb_interface/test/clear_kb.py
+
+
+# ------------------------------------------------------------------------------
+# TERMINAL 1: Gazebo Simulation + TIAGo + Nav2 + SLAM
+# (Wait until Gazebo & RViz finish loading and TIAGo is standing in the world)
+# ------------------------------------------------------------------------------
+source ~/ssy236_ws/install/setup.bash
+ros2 launch tiago_the_explorer tiago_gazebo.launch.py is_public_sim:=True base_type:=omni_base world_name:=custom_world navigation:=True slam:=True
+
+
+# ------------------------------------------------------------------------------
+# TERMINAL 2: Knowledge Base ROS 2 Service Interface
+# (Wait for: "Knowledge base interface ready")
+# ------------------------------------------------------------------------------
+source ~/ssy236_ws/install/setup.bash
+ros2 launch kb_interface kb_interface.launch.py
+
+
+# ------------------------------------------------------------------------------
+# TERMINAL 3: Live Knowledge Base State Debugger
+# (Starts empty; updates automatically as TIAGo discovers objects)
+# ------------------------------------------------------------------------------
+source ~/ssy236_ws/install/setup.bash
+python3 ~/ssy236_ws/src/kb_interface/test/kb_state_debugger.py
+
+
+# ------------------------------------------------------------------------------
+# TERMINAL 4: Behaviour Tree Executor
+# (Wait for all 14 plugins + "Loaded BehaviorTree: exploration_tree.xml")
+# ------------------------------------------------------------------------------
+source ~/ssy236_ws/install/setup.bash
+ros2 launch tiago_the_explorer tree_executor.launch.xml
+
+
+# ------------------------------------------------------------------------------
+# TERMINAL 5: Trigger Autonomous Frontier Exploration -> Autonomous Patrolling
+# (Prints "Goal accepted..." and runs both phases automatically!)
+# ------------------------------------------------------------------------------
+source ~/ssy236_ws/install/setup.bash
+ros2 action send_goal /behaviour_tree_server btcpp_ros2_interfaces/action/ExecuteTree "{target_tree: Exploration}"
+
+
+# ------------------------------------------------------------------------------
+# (OPTIONAL) TERMINAL 6: Manual Keyboard Teleop Override (only if ever desired)
+# ------------------------------------------------------------------------------
+# Do NOT run this during normal autonomous exploration so it doesn't override Nav2:
+# source ~/ssy236_ws/install/setup.bash
+# ros2 run teleop_twist_keyboard teleop_twist_keyboard --remap cmd_vel:=/mobile_base_controller/cmd_vel_unstamped
+
+
+# ------------------------------------------------------------------------------
+# HOW AUTONOMOUS EXPLORATION -> PATROLLING WORKS
+# ------------------------------------------------------------------------------
+# 1. Phase 1 (Autonomous Frontier Exploration):
+#    - Performs an initial 360-degree sweep so SLAM maps all 4 quadrants.
+#    - Selects collision-free frontier goals (obstacle-inspection frontiers,
+#      occupancy-grid free/unknown boundaries, and coverage frontiers),
+#      iteratively expanding its search radius (2.0 m -> 3.5 m -> 5.0 m -> ...)
+#      within the hard zone [-2.2, 4.8] x [-3.8, 2.2] (capped at 30 goals / 300 s).
+#    - Continuously ticks object perception at 4 Hz while moving, adding every
+#      discovered object (bowl, cafe_table, bookshelf, beer, coke_can, table,
+#      first_2015_trash_can) to MongoDB (Terminal 3) and storing its TF pose.
+# 2. Phase 2 (Continuous Autonomous Patrolling):
+#    - As soon as bowl, coke_can, bookshelf, and first_2015_trash_can are all
+#      found (or the hard exploration limit is reached), the tree automatically
+#      switches to patrolling mode and continuously navigates between all
+#      discovered objects indefinitely.
+#
+# NOTE: Whenever you restart Terminal 4 (tree_executor), always run:
+#   python3 ~/ssy236_ws/src/kb_interface/test/clear_kb.py
+# before re-running Terminal 5 so fresh TF poses are recorded for every object.

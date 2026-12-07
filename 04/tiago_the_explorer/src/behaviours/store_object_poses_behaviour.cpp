@@ -25,21 +25,34 @@ NodeStatus StoreObjectPosesBehaviour::tick()
 
     // Add your code here
 
-    // Look up the robot's current pose in the map frame; we store it as a proxy for each object's
-    // location since the robot cannot drive to the object's actual (occupied) position.
-    // We clear the cached transform first so that we can detect a failed lookup.
+    // Look up the robot's current pose in the map frame; retry briefly in case SLAM's map->odom
+    // transform had a momentary extrapolation/latency gap so newly found objects are never dropped.
     this->transform_stamped = geometry_msgs::msg::TransformStamped();
-    this->get_current_robot_pose();
+    for (int attempt = 0; attempt < 5; ++attempt)
+    {
+        this->get_current_robot_pose();
+        if (!this->transform_stamped.header.frame_id.empty())
+        {
+            break;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+
     if (this->transform_stamped.header.frame_id.empty())
     {
-        RCLCPP_WARN(this->node->get_logger(), "Robot pose unavailable; not storing object poses");
+        RCLCPP_WARN(this->node->get_logger(), "Robot pose unavailable in map frame; skipping TF broadcast this tick");
         return NodeStatus::FAILURE;
     }
 
-    const rclcpp::Time stamp = this->node->get_clock()->now();
+    // Use the TF transform's simulation timestamp rather than wall-clock time so TF stays consistent
+    const rclcpp::Time stamp = this->transform_stamped.header.stamp;
     std::vector<geometry_msgs::msg::TransformStamped> transforms;
     for (const tiago_the_explorer::msg::Object &obj : visible_objects)
     {
+        if (obj.name == "ground_plane" || obj.name == "tiago")
+        {
+            continue;
+        }
         geometry_msgs::msg::TransformStamped t;
         t.header.stamp = stamp;
         t.header.frame_id = "map";
@@ -47,7 +60,15 @@ NodeStatus StoreObjectPosesBehaviour::tick()
         t.transform.translation.x = this->current_robot_pose.position.x;
         t.transform.translation.y = this->current_robot_pose.position.y;
         t.transform.translation.z = 0.0;
-        t.transform.rotation = this->current_robot_pose.orientation;
+
+        // Orient the stored proxy pose toward the observed object rather than an arbitrary driving heading
+        const double yaw = std::atan2(
+            obj.pose.position.y - this->current_robot_pose.position.y,
+            obj.pose.position.x - this->current_robot_pose.position.x);
+        t.transform.rotation.x = 0.0;
+        t.transform.rotation.y = 0.0;
+        t.transform.rotation.z = std::sin(yaw * 0.5);
+        t.transform.rotation.w = std::cos(yaw * 0.5);
         transforms.push_back(t);
 
         RCLCPP_INFO(this->node->get_logger(), "Storing pose (%.2f, %.2f) for object %s",
