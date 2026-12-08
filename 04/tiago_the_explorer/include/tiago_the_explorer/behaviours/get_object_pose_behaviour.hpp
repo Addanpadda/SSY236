@@ -19,28 +19,42 @@
 using namespace BT;
 
 /**
- * A behaviour that retrieves an object's stored proxy pose from TF (caching poses
- * continuously during exploration) and snaps the navigation goal onto a safe,
- * in-bounds, low-cost cell of the SLAM/Nav2 occupancy grid.
+ * Retrieves an object's stored proxy pose from TF (caching poses continuously
+ * during exploration) and adjusts the goal pose onto a valid, collision-free
+ * cell within the SLAM/Nav2 occupancy grid bounds.
  */
 class GetObjectPoseBehaviour : public SyncActionNode
 {
 public:
+    /**
+     * Initialises the TF2 listener, occupancy-grid/costmap subscribers, and the
+     * periodic background timer that caches object transforms during exploration.
+     */
     GetObjectPoseBehaviour(const std::string& name, const NodeConfig& conf, const RosNodeParams& params);
 
     /**
-     * Sets the ports of the behaviour:
-     * - Input ports:
-     *     * object_name (std::string)
-     *     * reference_frame (std::string, default "map")
-     * - Output ports:
-     *     * goal_pose (geometry_msgs::msg::PoseStamped)
+     * Declares the input ports (object_name, reference_frame) and output port
+     * (goal_pose) exposed to the Behaviour Tree XML.
      */
     static PortsList providedPorts();
 
+    /**
+     * Looks up the target object's proxy pose from TF (or the local cache), snaps
+     * it to a valid occupancy-grid cell, and writes goal_pose to the blackboard.
+     */
     NodeStatus tick() override;
+
 private:
+    /**
+     * Periodically inspects active "map -> <object>" TF frames and caches their
+     * latest poses so they remain available after exploration finishes.
+     */
     void cache_known_transforms();
+
+    /**
+     * Validates raw_pose against the latest costmap/map occupancy grid and snaps
+     * it to a nearby in-bounds, low-cost cell facing along the approach direction.
+     */
     geometry_msgs::msg::PoseStamped snap_to_valid_grid_pose(
         const geometry_msgs::msg::PoseStamped& raw_pose,
         const std::string& reference_frame);
@@ -57,7 +71,6 @@ private:
     nav_msgs::msg::OccupancyGrid::SharedPtr latest_costmap;
     nav_msgs::msg::OccupancyGrid::SharedPtr latest_map;
     std::map<std::string, geometry_msgs::msg::PoseStamped> cached_poses;
-    std::vector<std::string> watched_objects;
 };
 
 #endif

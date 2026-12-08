@@ -19,29 +19,54 @@
 using namespace BT;
 
 /**
- * A stateful behaviour that monitors the robot's pose in TF at 5 Hz, returns
- * RUNNING while the robot is moving toward goal_pose, and cancels the active
- * Nav2 navigation goal as soon as the robot arrives within distance_tolerance_m
- * so it stops cleanly without rotating in place near obstacles.
+ * Stateful behaviour that monitors the robot's live TF distance to goal_pose at 5 Hz,
+ * returning RUNNING while en route and cancelling the active Nav2 goal with SUCCESS
+ * once the robot arrives within distance_tolerance_m.
  */
 class CheckGoalReachedBehaviour : public StatefulActionNode
 {
 public:
+    /**
+     * Initialises the TF2 listener, Nav2 action client, zero-velocity publisher,
+     * and 200 ms wake-up timer for responsive arrival checks.
+     */
     CheckGoalReachedBehaviour(const std::string& name, const NodeConfig& conf, const RosNodeParams& params);
 
     /**
-     * Sets the ports of the behaviour:
-     * - Input ports:
-     *     * goal_pose (geometry_msgs::msg::PoseStamped)
-     *     * distance_tolerance_m (double, default 0.40)
+     * Declares the goal_pose and distance_tolerance_m input ports exposed to
+     * the Behaviour Tree XML.
      */
     static PortsList providedPorts();
 
+    /**
+     * Captures goal_pose and distance_tolerance_m when monitoring begins and
+     * performs the initial arrival check.
+     */
     NodeStatus onStart() override;
+
+    /**
+     * Re-evaluates the robot's distance to goal_pose on each subsequent tick
+     * while navigation is in progress.
+     */
     NodeStatus onRunning() override;
+
+    /**
+     * Cancels active Nav2 navigation cleanly if the parent Timeout decorator
+     * or Behaviour Tree halts this node.
+     */
     void onHalted() override;
+
 private:
+    /**
+     * Computes the 2D Euclidean distance between base_link and goal_pose in TF,
+     * returning SUCCESS upon arrival (or near-goal stall) and RUNNING otherwise.
+     */
     NodeStatus check_goal_reached();
+
+    /**
+     * Cancels active goals on /navigate_to_pose and publishes a zero Twist so
+     * TIAGo stops immediately without spinning in place near obstacles.
+     */
     void stop_navigation();
 
     rclcpp::Node::SharedPtr node;

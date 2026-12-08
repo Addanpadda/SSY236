@@ -6,6 +6,10 @@
 
 using namespace std::chrono_literals;
 
+/**
+ * Sets up the TF2 buffer, /navigate_to_pose action client, zero-velocity publisher,
+ * and a 200 ms timer that wakes the Behaviour Tree while this node is RUNNING.
+ */
 CheckGoalReachedBehaviour::CheckGoalReachedBehaviour(const std::string& name, const NodeConfig& conf, const RosNodeParams& params)
 : StatefulActionNode(name, conf),
   node(params.nh),
@@ -20,7 +24,6 @@ CheckGoalReachedBehaviour::CheckGoalReachedBehaviour(const std::string& name, co
     this->stop_vel_pub = this->node->create_publisher<geometry_msgs::msg::Twist>(
         "/mobile_base_controller/cmd_vel_unstamped", 10);
 
-    // Wake the Behaviour Tree every 200 ms while monitoring is RUNNING
     this->wakeup_timer = this->node->create_wall_timer(200ms, [this]() {
         if (this->status() == NodeStatus::RUNNING)
         {
@@ -29,12 +32,20 @@ CheckGoalReachedBehaviour::CheckGoalReachedBehaviour(const std::string& name, co
     });
 }
 
+/**
+ * Defines the goal_pose and distance_tolerance_m input ports used to configure
+ * arrival detection from XML.
+ */
 PortsList CheckGoalReachedBehaviour::providedPorts()
 {
     return { InputPort<geometry_msgs::msg::PoseStamped>("goal_pose"),
              InputPort<double>("distance_tolerance_m", 0.40, "Distance (in meters) below which the goal is considered reached") };
 }
 
+/**
+ * Cancels any active Nav2 NavigateToPose goals and sends a zero velocity command
+ * so the robot halts cleanly when a patrol leg ends.
+ */
 void CheckGoalReachedBehaviour::stop_navigation()
 {
     if (this->nav_action_client && this->nav_action_client->action_server_is_ready())
@@ -48,6 +59,10 @@ void CheckGoalReachedBehaviour::stop_navigation()
     }
 }
 
+/**
+ * Reads the target goal_pose and tolerance at the start of a patrol leg, resets
+ * progress tracking, and runs the first distance check.
+ */
 NodeStatus CheckGoalReachedBehaviour::onStart()
 {
     if (!this->getInput("goal_pose", this->goal_pose))
@@ -67,17 +82,29 @@ NodeStatus CheckGoalReachedBehaviour::onStart()
     return this->check_goal_reached();
 }
 
+/**
+ * Continues polling check_goal_reached() on each Behaviour Tree tick until the
+ * robot arrives or times out.
+ */
 NodeStatus CheckGoalReachedBehaviour::onRunning()
 {
     return this->check_goal_reached();
 }
 
+/**
+ * Stops active navigation when this node is interrupted (e.g. by a Timeout
+ * decorator expiring).
+ */
 void CheckGoalReachedBehaviour::onHalted()
 {
     RCLCPP_WARN(this->node->get_logger(), "Goal monitoring was halted before the robot reached the goal.");
     this->stop_navigation();
 }
 
+/**
+ * Looks up base_link in the goal frame, compares the planar distance against
+ * distance_tolerance_m (with a near-goal stall guard), and stops Nav2 on arrival.
+ */
 NodeStatus CheckGoalReachedBehaviour::check_goal_reached()
 {
     const std::string goal_frame =

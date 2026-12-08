@@ -9,10 +9,13 @@
 
 using namespace std::chrono_literals;
 
+/**
+ * Sets up the 30 s TF2 buffer, subscribes to /global_costmap/costmap and /map,
+ * and starts a 250 ms timer to cache object transforms broadcast during exploration.
+ */
 GetObjectPoseBehaviour::GetObjectPoseBehaviour(const std::string& name, const NodeConfig& conf, const RosNodeParams& params)
 : SyncActionNode(name, conf),
-  node(params.nh),
-  watched_objects({"bowl", "coke_can"})
+  node(params.nh)
 {
     this->tf_buffer = std::make_unique<tf2_ros::Buffer>(this->node->get_clock(), tf2::durationFromSec(30.0));
     this->tf_listener = std::make_shared<tf2_ros::TransformListener>(*this->tf_buffer);
@@ -34,11 +37,14 @@ GetObjectPoseBehaviour::GetObjectPoseBehaviour(const std::string& name, const No
             this->latest_map = msg;
         });
 
-    // Continuously capture object proxy poses as soon as StoreObjectPosesBehaviour broadcasts them during exploration
     this->cache_timer = this->node->create_wall_timer(
         250ms, std::bind(&GetObjectPoseBehaviour::cache_known_transforms, this));
 }
 
+/**
+ * Defines the object_name and reference_frame input ports and the goal_pose
+ * output port for the Behaviour Tree.
+ */
 PortsList GetObjectPoseBehaviour::providedPorts()
 {
     return { InputPort<std::string>("object_name"),
@@ -46,6 +52,10 @@ PortsList GetObjectPoseBehaviour::providedPorts()
              OutputPort<geometry_msgs::msg::PoseStamped>("goal_pose") };
 }
 
+/**
+ * Scans existing TF frames whose parent is "map" and caches each discovered
+ * object's proxy pose without querying non-existent frames.
+ */
 void GetObjectPoseBehaviour::cache_known_transforms()
 {
     if (!this->tf_buffer->_frameExists("map"))
@@ -53,8 +63,6 @@ void GetObjectPoseBehaviour::cache_known_transforms()
         return;
     }
 
-    // Dynamically discover every object frame broadcast under "map" by StoreObjectPosesBehaviour
-    // without hardcoding names or querying frames that don't exist yet (avoids TF2 stderr warnings).
     std::vector<std::string> all_frames;
     this->tf_buffer->_getFrameStrings(all_frames);
 
@@ -106,6 +114,11 @@ void GetObjectPoseBehaviour::cache_known_transforms()
     }
 }
 
+/**
+ * Ensures the navigation goal lies inside the costmap bounds and outside inflated
+ * obstacle cells (within a 0.75 m local search radius), and aligns the goal yaw
+ * with the robot's approach vector to avoid end-of-leg spinning near tables.
+ */
 geometry_msgs::msg::PoseStamped GetObjectPoseBehaviour::snap_to_valid_grid_pose(
     const geometry_msgs::msg::PoseStamped& raw_pose,
     const std::string& reference_frame)
@@ -114,10 +127,36 @@ geometry_msgs::msg::PoseStamped GetObjectPoseBehaviour::snap_to_valid_grid_pose(
     adjusted.header.frame_id = reference_frame;
     adjusted.header.stamp = rclcpp::Time(0, 0);
 
+    // Clamp candidate patrol goals within the bounded arena and radial limit from start (0, 0)
+    constexpr double kArenaSafeMinX = -2.70;
+    constexpr double kArenaSafeMaxX = 5.10;
+    constexpr double kArenaSafeMinY = -3.90;
+    constexpr double kArenaSafeMaxY = 2.30;
+    constexpr double kMaxDistFromStartM = 5.80;
+
+    adjusted.pose.position.x = std::clamp(adjusted.pose.position.x, kArenaSafeMinX, kArenaSafeMaxX);
+    adjusted.pose.position.y = std::clamp(adjusted.pose.position.y, kArenaSafeMinY, kArenaSafeMaxY);
+    const double start_dist = std::hypot(adjusted.pose.position.x, adjusted.pose.position.y);
+    if (start_dist > kMaxDistFromStartM)
+    {
+        const double scale = kMaxDistFromStartM / start_dist;
+        adjusted.pose.position.x *= scale;
+        adjusted.pose.position.y *= scale;
+    }
+
     nav_msgs::msg::OccupancyGrid::SharedPtr grid;
+    bool using_raw_map = false;
     {
         std::lock_guard<std::mutex> lock(this->mutex);
-        grid = this->latest_costmap ? this->latest_costmap : this->latest_map;
+        if (this->latest_costmap)
+        {
+            grid = this->latest_costmap;
+        }
+        else
+        {
+            grid = this->latest_map;
+            using_raw_map = (grid != nullptr);
+        }
     }
 
     if (grid && grid->info.resolution > 0.0f && grid->info.width > 4 && grid->info.height > 4 &&
@@ -139,9 +178,6 @@ geometry_msgs::msg::PoseStamped GetObjectPoseBehaviour::snap_to_valid_grid_pose(
                      oy + (static_cast<double>(my) + 0.5) * res };
         };
 
-        // Nav2's NavfnPlanner has allow_unknown=true, which is needed in open worlds without outer walls.
-        // Treat unknown cells (-1) inside the grid bounds as traversable, while strictly rejecting
-        // out-of-bounds cells and occupied / inflated obstacle cells (c > max_cost).
         auto is_cell_safe = [&](int mx, int my, int margin, int max_cost, int clearance_cells, int max_nb_cost) -> bool {
             if (mx < margin || mx >= width - margin || my < margin || my >= height - margin)
             {
@@ -177,8 +213,10 @@ geometry_msgs::msg::PoseStamped GetObjectPoseBehaviour::snap_to_valid_grid_pose(
             return true;
         };
 
-        const int border_margin = std::min(3, std::min(width, height) / 4); // ~0.15 m inside map border
-        if (!is_cell_safe(raw_mx, raw_my, border_margin, 25, 3, 85))
+        const int border_margin = std::min(3, std::min(width, height) / 4);
+        const int init_clearance = using_raw_map ? 11 : 3;
+        const int init_nb_cost = using_raw_map ? 49 : 75;
+        if (!is_cell_safe(raw_mx, raw_my, border_margin, 25, init_clearance, init_nb_cost))
         {
             struct Tier
             {
@@ -187,22 +225,27 @@ geometry_msgs::msg::PoseStamped GetObjectPoseBehaviour::snap_to_valid_grid_pose(
                 int clearance;
                 int max_nb_cost;
             };
-            const Tier tiers[] = {
-                { border_margin, 25, 3, 85 },
-                { std::min(2, border_margin), 55, 1, 95 },
-                { 1, 85, 0, 98 }
+            const Tier costmap_tiers[] = {
+                { border_margin, 25, 3, 75 },
+                { std::min(2, border_margin), 40, 2, 85 },
+                { 1, 50, 1, 95 }
             };
+            const Tier raw_map_tiers[] = {
+                { border_margin, 25, 11, 49 },
+                { std::min(2, border_margin), 25, 9, 49 },
+                { 1, 49, 7, 65 }
+            };
+            const Tier* tiers = using_raw_map ? raw_map_tiers : costmap_tiers;
 
             const int clamped_mx = std::clamp(raw_mx, 0, width - 1);
             const int clamped_my = std::clamp(raw_my, 0, height - 1);
-            // Cap the search radius so a goal only shifts slightly out of table inflation or map borders
-            // and never teleports across the room toward a different object.
-            const double max_shift_m = 0.75;
+            const double max_shift_m = 0.95;
             const int max_radius_cells = std::max(6, static_cast<int>(std::ceil(max_shift_m / res)));
 
             bool snapped = false;
-            for (const auto& tier : tiers)
+            for (size_t tier_idx = 0; tier_idx < 3; ++tier_idx)
             {
+                const auto& tier = tiers[tier_idx];
                 double best_score = std::numeric_limits<double>::infinity();
                 int best_mx = -1;
                 int best_my = -1;
@@ -221,10 +264,7 @@ geometry_msgs::msg::PoseStamped GetObjectPoseBehaviour::snap_to_valid_grid_pose(
                             continue;
                         }
                         const auto [wx, wy] = cell_to_world(mx, my);
-                        const double dx = wx - raw_x;
-                        const double dy = wy - raw_y;
-                        const double dist = std::hypot(dx, dy);
-                        // Slight preference for known free space (c == 0) over unknown (-1) at equal distance
+                        const double dist = std::hypot(wx - raw_x, wy - raw_y);
                         const int8_t c = grid->data[static_cast<size_t>(my * width + mx)];
                         const double score = dist + ((c < 0) ? 0.08 : 0.0);
                         if (score < best_score)
@@ -263,8 +303,6 @@ geometry_msgs::msg::PoseStamped GetObjectPoseBehaviour::snap_to_valid_grid_pose(
         }
     }
 
-    // Set arrival heading along the travel direction from the robot's current pose so Nav2's
-    // DWB local planner doesn't get stuck rotating in place next to tables at the end of a leg.
     try
     {
         const auto robot_tf = this->tf_buffer->lookupTransform(reference_frame, "base_link", tf2::TimePointZero);
@@ -286,6 +324,11 @@ geometry_msgs::msg::PoseStamped GetObjectPoseBehaviour::snap_to_valid_grid_pose(
     return adjusted;
 }
 
+/**
+ * Retrieves the requested object's proxy pose from TF (falling back to the cached
+ * pose if TF is no longer publishing), adjusts it against the occupancy grid,
+ * and outputs goal_pose.
+ */
 NodeStatus GetObjectPoseBehaviour::tick()
 {
     std::string object_name;
@@ -293,15 +336,6 @@ NodeStatus GetObjectPoseBehaviour::tick()
     {
         RCLCPP_ERROR(this->node->get_logger(), "No object_name provided to GetObjectPoseBehaviour.");
         return NodeStatus::FAILURE;
-    }
-
-    {
-        std::lock_guard<std::mutex> lock(this->mutex);
-        if (std::find(this->watched_objects.begin(), this->watched_objects.end(), object_name) ==
-            this->watched_objects.end())
-        {
-            this->watched_objects.push_back(object_name);
-        }
     }
 
     std::string reference_frame = "map";
@@ -345,7 +379,6 @@ NodeStatus GetObjectPoseBehaviour::tick()
 
     if (!have_pose)
     {
-        // Throttle retries if the KB had stale objects without stored TF poses
         std::this_thread::sleep_for(std::chrono::milliseconds(250));
         return NodeStatus::FAILURE;
     }

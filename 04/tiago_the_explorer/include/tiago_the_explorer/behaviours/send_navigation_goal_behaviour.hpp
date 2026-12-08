@@ -7,27 +7,29 @@
 using namespace BT;
 
 /**
- * A behaviour that publishes a geometry_msgs/msg/PoseStamped navigation goal
- * (e.g. on /goal_pose) to the ROS navigation stack.
+ * Publishes a geometry_msgs/msg/PoseStamped navigation goal onto /goal_pose
+ * so the ROS 2 Nav2 stack plans and drives the robot to the target object.
  */
 class SendNavigationGoalBehaviour : public RosTopicPubNode<geometry_msgs::msg::PoseStamped>
 {
 public:
+    /**
+     * Forwards construction parameters to RosTopicPubNode, which manages the
+     * underlying ROS 2 PoseStamped publisher.
+     */
     SendNavigationGoalBehaviour(const std::string& name, const NodeConfig& conf, const RosNodeParams& params);
 
     /**
-     * Sets the ports of the behaviour:
-     * - Input ports:
-     *     * topic_name (std::string, inherited via providedBasicPorts)
-     *     * goal_pose (geometry_msgs::msg::PoseStamped)
+     * Combines RosTopicPubNode's built-in topic_name port with the goal_pose
+     * input port read from the blackboard.
      */
     static PortsList providedPorts();
 
     /**
-     * Populates the outgoing PoseStamped message from the goal_pose input port.
+     * Fills the outgoing PoseStamped message from the goal_pose input port;
+     * returns false to abort publishing if no goal is present.
      */
     virtual bool setMessage(geometry_msgs::msg::PoseStamped& msg) override;
 };
 
 #endif
-

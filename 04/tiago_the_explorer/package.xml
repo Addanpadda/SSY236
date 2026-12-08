@@ -19,6 +19,10 @@
   <depend>gazebo_msgs</depend>
   <depend>tf2</depend>
   <depend>tf2_ros</depend>
+  <depend>nav_msgs</depend>
+  <depend>nav2_msgs</depend>
+  <depend>rclcpp_action</depend>
+  <depend>sensor_msgs</depend>
   <depend>robot_swiss_knife_msgs</depend>
   <depend>kb_interface</depend>
 
