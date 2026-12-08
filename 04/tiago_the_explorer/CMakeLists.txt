@@ -100,8 +100,9 @@ target_link_libraries(check_exploration_done_plugin ${THIS_PACKAGE_DEPS} "${cpp_
 # TODO: Include your newly added behaviours
 #############################################################
 find_package(nav_msgs REQUIRED)
-etherfind_package(nav2_msgs REQUIRED)
+find_package(nav2_msgs REQUIRED)
 find_package(rclcpp_action REQUIRED)
+find_package(sensor_msgs REQUIRED)
 
 #############################################################
 # Behaviour for selecting the next object to patrol to
@@ -132,19 +133,18 @@ target_compile_definitions(check_goal_reached_plugin PRIVATE BT_PLUGIN_EXPORT)
 target_link_libraries(check_goal_reached_plugin ${THIS_PACKAGE_DEPS} rclcpp_action::rclcpp_action ${nav2_msgs_TARGETS} "${cpp_typesupport_target}")
 
 #############################################################
-# Behaviours for autonomous iterative frontier exploration
+# 3D stationary obstacle footprint projector for SLAM & Nav2
 #############################################################
-add_library(select_frontier_goal_plugin SHARED src/behaviours/select_frontier_goal_behaviour.cpp)
-target_compile_definitions(select_frontier_goal_plugin PRIVATE BT_PLUGIN_EXPORT)
-target_link_libraries(select_frontier_goal_plugin ${THIS_PACKAGE_DEPS} ${nav_msgs_TARGETS} "${cpp_typesupport_target}")
-
-add_library(monitor_frontier_progress_plugin SHARED src/behaviours/monitor_frontier_progress_behaviour.cpp)
-target_compile_definitions(monitor_frontier_progress_plugin PRIVATE BT_PLUGIN_EXPORT)
-target_link_libraries(monitor_frontier_progress_plugin ${THIS_PACKAGE_DEPS} rclcpp_action::rclcpp_action ${nav_msgs_TARGETS} ${nav2_msgs_TARGETS} "${cpp_typesupport_target}")
-
-add_library(check_frontier_exhausted_plugin SHARED src/behaviours/check_frontier_exhausted_behaviour.cpp)
-target_compile_definitions(check_frontier_exhausted_plugin PRIVATE BT_PLUGIN_EXPORT)
-target_link_libraries(check_frontier_exhausted_plugin ${THIS_PACKAGE_DEPS} "${cpp_typesupport_target}")
+add_executable(scan_3d_projector src/scan_3d_projector.cpp)
+target_link_libraries(scan_3d_projector
+  rclcpp::rclcpp
+  ${geometry_msgs_TARGETS}
+  ${sensor_msgs_TARGETS}
+  ${vision_msgs_TARGETS}
+  ${gazebo_msgs_TARGETS}
+  ${tf2_TARGETS}
+  ${tf2_ros_TARGETS}
+)
 
 
 ##################
@@ -165,9 +165,7 @@ install(TARGETS
   get_object_pose_plugin
   send_navigation_goal_plugin
   check_goal_reached_plugin
-  select_frontier_goal_plugin
-  monitor_frontier_progress_plugin
-  check_frontier_exhausted_plugin
+  scan_3d_projector
   tree_executor
   DESTINATION lib/${PROJECT_NAME}
 )
@@ -184,9 +182,6 @@ install(TARGETS
   get_object_pose_plugin
   send_navigation_goal_plugin
   check_goal_reached_plugin
-  select_frontier_goal_plugin
-  monitor_frontier_progress_plugin
-  check_frontier_exhausted_plugin
   LIBRARY DESTINATION share/${PROJECT_NAME}/bt_plugins
   ARCHIVE DESTINATION share/${PROJECT_NAME}/bt_plugins
   RUNTIME DESTINATION share/${PROJECT_NAME}/bt_plugins

@@ -32,6 +32,7 @@ NodeStatus UpdateKBBehaviour::tick()
 
     // Add your code here
     auto request = std::make_shared<robot_swiss_knife_msgs::srv::UpdateKB::Request>();
+    request->operation = robot_swiss_knife_msgs::srv::UpdateKB::Request::INSERT;
     request->fluents = scene_symbols;	
 
 	auto future = this->kb_update_client->async_send_request(request);
