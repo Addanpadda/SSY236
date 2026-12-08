@@ -2,14 +2,44 @@
 
 Exploration and autonomous patrolling Behaviour Tree implementation for TIAGo (`omni_base`) in ROS 2 Humble with Gazebo Classic, `slam_toolbox`, Nav2, BehaviorTree.CPP v4, and a MongoDB Knowledge Base.
 
-The code written to do the autonomous patrolling with a limits on the patrolling area and the decision tree associated with the bonus task was written with an antigravity agentic harness. The functions and work have been verified in RViz and Gazebo. The ROS2 console outputs, debugger and teleop keyboard have also been verified by us. To solve this assignment excessive amount of code files and lines have been written and we acknoledge this. 
+## AI Use Disclosure
 
-Link to Antigravity IDE:
-https://antigravity.google/ 
+- **Tool & Model:** Antigravity IDE (https://antigravity.google/) with **Gemini 4 Neon** (code generation, Nav2/SLAM configuration, debugging).
+- **Author's Own Implementation (`TODO` sections):** All implementation sections marked with `// TODO:` / `# TODO:` / `<!-- TODO:`:
+  - `src/symbol_library.cpp` (`on`, `leftOf`, `rightOf` predicates)
+  - `src/behaviours/calculate_symbol_values_behaviour.cpp` (Assignment 3 adaptation)
+  - `src/behaviours/update_kb_behaviour.cpp`
+  - `src/behaviours/check_exploration_done_behaviour.cpp`
+  - `src/behaviours/store_object_poses_behaviour.cpp`
+  - `behaviour_trees/exploration_tree.xml` 
+  - `CMakeLists.txt` 
+- **Verification & Testing:** All work and verification in **RViz** and **Gazebo**, as well as ROS 2 console output checks, Knowledge Base debugger inspection, and `teleop_twist_keyboard` testing, were performed and verified by us.
+- **Files Created with Antigravity Gemini 4 Neon or Carbon** (each marked with a header comment. Checked and revised by Savinjith Walisadeera):
+  - `include/tiago_the_explorer/behaviours/select_next_object_behaviour.hpp`
+  - `src/behaviours/select_next_object_behaviour.cpp`
+  - `include/tiago_the_explorer/behaviours/get_object_pose_behaviour.hpp`
+  - `src/behaviours/get_object_pose_behaviour.cpp`
+  - `include/tiago_the_explorer/behaviours/send_navigation_goal_behaviour.hpp`
+  - `src/behaviours/send_navigation_goal_behaviour.cpp`
+  - `include/tiago_the_explorer/behaviours/check_goal_reached_behaviour.hpp`
+  - `src/behaviours/check_goal_reached_behaviour.cpp`
+  - `src/scan_3d_projector.cpp`
+  - `config/nav_public_sim_3d.yaml`
+  - `launch/navigation_public_sim.launch.py`
+  - `terminal_commands.txt`
+- **Existing Files Modified with AI Assistance (for autonomous patrolling, 3D obstacle projection, and arena limits):**
+  - `behaviour_trees/exploration_tree.xml` (patrolling timeout/tolerance & comments)
+  - `CMakeLists.txt` (`nav_msgs`/`nav2_msgs`/`rclcpp_action`/`sensor_msgs` dependencies and `scan_3d_projector` target)
+  - `package.xml` (added `nav_msgs`, `nav2_msgs`, `rclcpp_action`, `sensor_msgs` dependencies)
+  - `launch/tiago_gazebo.launch.py` (pointing public-sim navigation launch to `tiago_the_explorer`)
+  - `src/behaviours/calculate_symbol_values_behaviour.cpp` (added `found(Object=<name>)=true` fluent emission and `ground_plane`/`tiago` filtering)
+  - `src/behaviours/store_object_poses_behaviour.cpp` (TF lookup retries, sim timestamp alignment, and object-facing proxy orientation)
+
+We acknowledge that an extensive amount of code and configuration was generated to support autonomous patrolling, 3D stationary-object occupancy projection, and patrolling area bounds.
 
 ## Demo Video
 
-- YouTube link: `<ADD_YOUR_YOUTUBE_LINK_HERE>`
+- YouTube link: `https://www.youtube.com/watch?v=iTgVNoJ8GaYs`
 
 ## Implemented Assignment Components
 
