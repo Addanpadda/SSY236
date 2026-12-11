@@ -1,0 +1,52 @@
+<root BTCPP_format="4">
+    <BehaviorTree ID="Exploration">
+        <RetryUntilSuccessful num_attempts="-1">
+            <Sequence>
+                <IfThenElse>
+                    <CheckExplorationDoneBehaviour name="exploration_done_checker" kb_fluent_assertion_srv_name="/kb/get_fluent_assertions" objects_to_find="bowl;coke_can" />
+                    <!-- TODO: Add new behaviours that would represent the patrolling subtree -->
+
+                    <!-- Add your behaviours here -->
+                    <Sequence name="patrolling">
+                        <!-- Choose the next object to visit (round-robin over discovered objects) -->
+                        <SelectNextObjectBehaviour name="select_next_object" objects_to_patrol="bowl;coke_can" target_object="{target_object}" />
+                        <!-- Look up the stored proxy pose of the selected object and snap to a safe occupancy-grid cell -->
+                        <GetObjectPoseBehaviour name="get_object_pose" object_name="{target_object}" reference_frame="map" goal_pose="{goal_pose}" />
+                        <!-- Send the pose as a navigation goal to the ROS navigation stack -->
+                        <SendNavigationGoalBehaviour name="send_navigation_goal" topic_name="/goal_pose" goal_pose="{goal_pose}" />
+                        <!-- Monitor the robot until it reaches the goal; give up if it takes too long -->
+                        <Timeout msec="90000">
+                            <CheckGoalReachedBehaviour name="check_goal_reached" goal_pose="{goal_pose}" distance_tolerance_m="0.40" />
+                        </Timeout>
+                        <!-- Dwell briefly at the object before patrolling to the next one -->
+                        <Sleep msec="3000" />
+                    </Sequence>
+
+                    <!--==============================================-->
+                    <Sequence>
+                        <!-- We wait for a model states message to be received -->
+                        <RetryUntilSuccessful num_attempts="-1">
+                            <ModelStatesSubBehaviour name="model_subscriber" topic_name="/gazebo/model_states" latest_objects="{latest_objects}" />
+                        </RetryUntilSuccessful>
+                        <RetryUntilSuccessful num_attempts="-1">
+                            <BoundingBoxSubBehaviour name="bbox_subscriber" topic_name="/gazebo/bounding_boxes" latest_objects="{latest_objects}" />
+                        </RetryUntilSuccessful>
+                        <IfThenElse>
+                            <!-- We check whether there are any objects nearby -->
+                            <CheckObjectNearbyBehaviour name="check_object_nearby" objects="{latest_objects}" distance_threshold_m="1.0" visible_objects="{visible_objects}" />
+                            <!-- If there are objects, we calculate symbol values and update the knowledge base -->
+                            <Sequence>
+                                <CalculateSymbolValuesBehaviour name="calculate_symbol_values" visible_objects="{visible_objects}" scene_symbols="{scene_symbols}" />
+                                <UpdateKBBehaviour name="update_kb" kb_update_srv_name="/kb/update_kb" scene_symbols="{scene_symbols}" />
+                                <StoreObjectPosesBehaviour name="store_object_poses" visible_objects="{visible_objects}" />
+                            </Sequence>
+                        </IfThenElse>
+                    </Sequence>
+                </IfThenElse>
+
+                <!-- We return a failure so that the process is repeated -->
+                <AlwaysFailure name="failure_node" />
+            </Sequence>
+        </RetryUntilSuccessful>
+    </BehaviorTree>
+</root>
