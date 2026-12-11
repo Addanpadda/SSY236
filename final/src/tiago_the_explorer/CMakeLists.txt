@@ -105,6 +105,20 @@ find_package(rclcpp_action REQUIRED)
 find_package(sensor_msgs REQUIRED)
 
 #############################################################
+# Behaviour for subscribing to the robot's camera images
+#############################################################
+add_library(camera_sub_plugin SHARED src/behaviours/camera_sub_behaviour.cpp)
+target_compile_definitions(camera_sub_plugin PRIVATE BT_PLUGIN_EXPORT)
+target_link_libraries(camera_sub_plugin ${THIS_PACKAGE_DEPS} ${sensor_msgs_TARGETS} "${cpp_typesupport_target}")
+
+#############################################################
+# Behaviour for saving a camera image to disk as a PNG
+#############################################################
+add_library(save_image_plugin SHARED src/behaviours/save_image_behaviour.cpp)
+target_compile_definitions(save_image_plugin PRIVATE BT_PLUGIN_EXPORT)
+target_link_libraries(save_image_plugin ${THIS_PACKAGE_DEPS} ${sensor_msgs_TARGETS} "${cpp_typesupport_target}")
+
+#############################################################
 # Behaviour for selecting the next object to patrol to
 #############################################################
 add_library(select_next_object_plugin SHARED src/behaviours/select_next_object_behaviour.cpp)
@@ -165,6 +179,8 @@ install(TARGETS
   get_object_pose_plugin
   send_navigation_goal_plugin
   check_goal_reached_plugin
+  camera_sub_plugin
+  save_image_plugin
   scan_3d_projector
   tree_executor
   DESTINATION lib/${PROJECT_NAME}
@@ -182,6 +198,8 @@ install(TARGETS
   get_object_pose_plugin
   send_navigation_goal_plugin
   check_goal_reached_plugin
+  camera_sub_plugin
+  save_image_plugin
   LIBRARY DESTINATION share/${PROJECT_NAME}/bt_plugins
   ARCHIVE DESTINATION share/${PROJECT_NAME}/bt_plugins
   RUNTIME DESTINATION share/${PROJECT_NAME}/bt_plugins

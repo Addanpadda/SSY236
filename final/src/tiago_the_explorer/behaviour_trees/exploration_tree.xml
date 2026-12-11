@@ -2,6 +2,13 @@
     <BehaviorTree ID="Exploration">
         <RetryUntilSuccessful num_attempts="-1">
             <Sequence>
+                <!-- Grab the latest camera image and save it to /tmp/tiago_camera/latest.png (ForceSuccess: never blocks the rest of the tree) -->
+                <ForceSuccess>
+                    <Sequence name="camera_capture">
+                        <CameraSubBehaviour name="camera_subscriber" topic_name="/head_front_camera/rgb/image_raw" image="{camera_image}" />
+                        <SaveImageBehaviour name="save_image" image="{camera_image}" output_dir="/tmp/tiago_camera" filename="latest.png" keep_history="false" />
+                    </Sequence>
+                </ForceSuccess>
                 <IfThenElse>
                     <CheckExplorationDoneBehaviour name="exploration_done_checker" kb_fluent_assertion_srv_name="/kb/get_fluent_assertions" objects_to_find="bowl;coke_can" />
                     <!-- TODO: Add new behaviours that would represent the patrolling subtree -->
