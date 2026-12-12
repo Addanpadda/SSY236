@@ -139,7 +139,7 @@ def declare_actions(
         condition=IfCondition(AndSubstitution(
             LaunchConfiguration('is_public_sim'), LaunchConfiguration('navigation'))
         ),
-        pkg_name='tiago_gazebo',
+        pkg_name='world_symbolic_perception',
         paths=['launch', 'navigation_public_sim.launch.py'],
         launch_arguments={
             'world_name': launch_args.world_name,

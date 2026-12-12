@@ -113,6 +113,8 @@ install(DIRECTORY
   config
   worlds
   behaviour_trees
+  ontology
+  prolog
   DESTINATION share/${PROJECT_NAME}
 )
 

@@ -1,0 +1,487 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns="http://www.chalmers.se/ssy236/robot_environment#"
+     xml:base="http://www.chalmers.se/ssy236/robot_environment"
+     xmlns:owl="http://www.w3.org/2002/07/owl#"
+     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+     xmlns:xml="http://www.w3.org/XML/1998/namespace"
+     xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#">
+    <owl:Ontology rdf:about="http://www.chalmers.se/ssy236/robot_environment">
+        <rdfs:label xml:lang="en">SSY236 Robot Environment Ontology</rdfs:label>
+        <rdfs:comment xml:lang="en">Protégé-compatible OWL ontology describing the Gazebo room environment, stationary and movable objects, walls, bookshelf books, wall painting, and spatial relations for Prolog inference.</rdfs:comment>
+    </owl:Ontology>
+
+
+    <!--
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Object Properties (Relations)
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    <!-- http://www.chalmers.se/ssy236/robot_environment#spatialRelation -->
+    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#spatialRelation">
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#EnvironmentEntity"/>
+        <rdfs:range rdf:resource="http://www.chalmers.se/ssy236/robot_environment#EnvironmentEntity"/>
+        <rdfs:label xml:lang="en">spatialRelation</rdfs:label>
+    </owl:ObjectProperty>
+
+    <!-- http://www.chalmers.se/ssy236/robot_environment#on -->
+    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#on">
+        <rdfs:subPropertyOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#spatialRelation"/>
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject"/>
+        <rdfs:range rdf:resource="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject"/>
+        <rdfs:label xml:lang="en">on</rdfs:label>
+        <rdfs:comment xml:lang="en">Relates an object resting on top of another physical object.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <!-- http://www.chalmers.se/ssy236/robot_environment#inShelfOf -->
+    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#inShelfOf">
+        <rdfs:subPropertyOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#spatialRelation"/>
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#MovableObject"/>
+        <rdfs:range rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Bookshelf"/>
+        <rdfs:label xml:lang="en">inShelfOf</rdfs:label>
+        <rdfs:comment xml:lang="en">Relates a movable object (such as a book) placed on a shelf inside a bookshelf.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <!-- http://www.chalmers.se/ssy236/robot_environment#mountedOn -->
+    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#mountedOn">
+        <rdfs:subPropertyOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#spatialRelation"/>
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#WallDecoration"/>
+        <rdfs:range rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Walls"/>
+        <rdfs:label xml:lang="en">mountedOn</rdfs:label>
+        <rdfs:comment xml:lang="en">Relates a wall decoration (such as a painting) hung or mounted on a wall.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <!-- http://www.chalmers.se/ssy236/robot_environment#leftOf -->
+    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#leftOf">
+        <rdfs:subPropertyOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#spatialRelation"/>
+        <owl:inverseOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#rightOf"/>
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject"/>
+        <rdfs:range rdf:resource="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject"/>
+        <rdfs:label xml:lang="en">leftOf</rdfs:label>
+    </owl:ObjectProperty>
+
+    <!-- http://www.chalmers.se/ssy236/robot_environment#rightOf -->
+    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#rightOf">
+        <rdfs:subPropertyOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#spatialRelation"/>
+        <owl:inverseOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#leftOf"/>
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject"/>
+        <rdfs:range rdf:resource="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject"/>
+        <rdfs:label xml:lang="en">rightOf</rdfs:label>
+    </owl:ObjectProperty>
+
+    <!-- http://www.chalmers.se/ssy236/robot_environment#surrounds -->
+    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#surrounds">
+        <rdfs:subPropertyOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#spatialRelation"/>
+        <owl:inverseOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#hasBoundaryWall"/>
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Walls"/>
+        <rdfs:range rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Room"/>
+        <rdfs:label xml:lang="en">surrounds</rdfs:label>
+        <rdfs:comment xml:lang="en">Relates a wall segment to the room area it encloses.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <!-- http://www.chalmers.se/ssy236/robot_environment#hasBoundaryWall -->
+    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#hasBoundaryWall">
+        <rdfs:subPropertyOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#spatialRelation"/>
+        <owl:inverseOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#surrounds"/>
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Room"/>
+        <rdfs:range rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Walls"/>
+        <rdfs:label xml:lang="en">hasBoundaryWall</rdfs:label>
+    </owl:ObjectProperty>
+
+    <!-- http://www.chalmers.se/ssy236/robot_environment#locatedIn -->
+    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#locatedIn">
+        <rdfs:subPropertyOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#spatialRelation"/>
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#EnvironmentEntity"/>
+        <rdfs:range rdf:resource="http://www.chalmers.se/ssy236/robot_environment#SpatialRegion"/>
+        <rdfs:label xml:lang="en">locatedIn</rdfs:label>
+        <rdfs:comment xml:lang="en">Relates an entity or agent to the spatial region (room) containing it.</rdfs:comment>
+    </owl:ObjectProperty>
+
+
+    <!--
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Data Properties
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    <!-- http://www.chalmers.se/ssy236/robot_environment#hasModelName -->
+    <owl:DatatypeProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#hasModelName">
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#EnvironmentEntity"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="en">hasModelName</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <!-- http://www.chalmers.se/ssy236/robot_environment#hasColor -->
+    <owl:DatatypeProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#hasColor">
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="en">hasColor</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <!-- http://www.chalmers.se/ssy236/robot_environment#isGraspable -->
+    <owl:DatatypeProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#isGraspable">
+        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+        <rdfs:label xml:lang="en">isGraspable</rdfs:label>
+    </owl:DatatypeProperty>
+
+
+    <!--
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Classes (4+ hierarchy levels, 10+ leaf subclasses)
+    //
+    // Level 1: EnvironmentEntity
+    // Level 2: Agent, SpatialRegion, PhysicalObject
+    // Level 3: Robot, Room, StationaryObject, MovableObject
+    // Level 4: Walls, Furniture, WallDecoration, Container, ReadableObject
+    // Level 5: Table, Bookshelf, TrashCan, Painting, BeverageContainer, Dishware, Book
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    <!-- Level 1: EnvironmentEntity -->
+    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#EnvironmentEntity">
+        <rdfs:label xml:lang="en">EnvironmentEntity</rdfs:label>
+        <rdfs:comment xml:lang="en">Top-level class for all entities in the robot's simulation environment.</rdfs:comment>
+    </owl:Class>
+
+    <!-- Level 2: Agent -->
+    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#Agent">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#EnvironmentEntity"/>
+        <rdfs:label xml:lang="en">Agent</rdfs:label>
+    </owl:Class>
+
+    <!-- Level 3: Robot -->
+    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#Robot">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Agent"/>
+        <rdfs:label xml:lang="en">Robot</rdfs:label>
+    </owl:Class>
+
+    <!-- Level 2: SpatialRegion -->
+    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#SpatialRegion">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#EnvironmentEntity"/>
+        <rdfs:label xml:lang="en">SpatialRegion</rdfs:label>
+    </owl:Class>
+
+    <!-- Level 3: Room -->
+    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#Room">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#SpatialRegion"/>
+        <rdfs:label xml:lang="en">Room</rdfs:label>
+    </owl:Class>
+
+    <!-- Level 2: PhysicalObject -->
+    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#EnvironmentEntity"/>
+        <rdfs:label xml:lang="en">PhysicalObject</rdfs:label>
+    </owl:Class>
+
+    <!-- Level 3: StationaryObject -->
+    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#StationaryObject">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject"/>
+        <owl:disjointWith rdf:resource="http://www.chalmers.se/ssy236/robot_environment#MovableObject"/>
+        <rdfs:label xml:lang="en">StationaryObject</rdfs:label>
+        <rdfs:comment xml:lang="en">Fixed or heavy objects that the robot navigates around rather than grasps.</rdfs:comment>
+    </owl:Class>
+
+    <!-- Level 4: Walls (stationary object class enclosing the room) -->
+    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#Walls">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#StationaryObject"/>
+        <rdfs:label xml:lang="en">Walls</rdfs:label>
+        <rdfs:comment xml:lang="en">Stationary structural wall segments surrounding the robot environment to form a room.</rdfs:comment>
+    </owl:Class>
+
+    <!-- Level 4: Furniture -->
+    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#Furniture">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#StationaryObject"/>
+        <rdfs:label xml:lang="en">Furniture</rdfs:label>
+    </owl:Class>
+
+    <!-- Level 5: Table -->
+    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#Table">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Furniture"/>
+        <rdfs:label xml:lang="en">Table</rdfs:label>
+    </owl:Class>
+
+    <!-- Level 5: Bookshelf -->
+    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#Bookshelf">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Furniture"/>
+        <rdfs:label xml:lang="en">Bookshelf</rdfs:label>
+    </owl:Class>
+
+    <!-- Level 5: TrashCan -->
+    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#TrashCan">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Furniture"/>
+        <rdfs:label xml:lang="en">TrashCan</rdfs:label>
+    </owl:Class>
+
+    <!-- Level 4: WallDecoration -->
+    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#WallDecoration">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#StationaryObject"/>
+        <rdfs:label xml:lang="en">WallDecoration</rdfs:label>
+    </owl:Class>
+
+    <!-- Level 5: Painting -->
+    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#Painting">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#WallDecoration"/>
+        <rdfs:label xml:lang="en">Painting</rdfs:label>
+        <rdfs:comment xml:lang="en">A framed painting mounted on one of the room walls.</rdfs:comment>
+    </owl:Class>
+
+    <!-- Level 3: MovableObject -->
+    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#MovableObject">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject"/>
+        <rdfs:label xml:lang="en">MovableObject</rdfs:label>
+        <rdfs:comment xml:lang="en">Small manipulable objects that can be picked up or relocated by a robot.</rdfs:comment>
+    </owl:Class>
+
+    <!-- Level 4: Container -->
+    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#Container">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#MovableObject"/>
+        <rdfs:label xml:lang="en">Container</rdfs:label>
+    </owl:Class>
+
+    <!-- Level 5: BeverageContainer -->
+    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#BeverageContainer">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Container"/>
+        <rdfs:label xml:lang="en">BeverageContainer</rdfs:label>
+    </owl:Class>
+
+    <!-- Level 5: Dishware -->
+    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#Dishware">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Container"/>
+        <rdfs:label xml:lang="en">Dishware</rdfs:label>
+    </owl:Class>
+
+    <!-- Level 4: ReadableObject -->
+    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#ReadableObject">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#MovableObject"/>
+        <rdfs:label xml:lang="en">ReadableObject</rdfs:label>
+    </owl:Class>
+
+    <!-- Level 5: Book -->
+    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#Book">
+        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#ReadableObject"/>
+        <rdfs:label xml:lang="en">Book</rdfs:label>
+        <rdfs:comment xml:lang="en">A physical book stored in the bookshelf.</rdfs:comment>
+    </owl:Class>
+
+
+    <!--
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Individuals (matching Gazebo model names in custom_world.world)
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    <!-- Room -->
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#main_room">
+        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Room"/>
+        <hasBoundaryWall rdf:resource="http://www.chalmers.se/ssy236/robot_environment#wall_north"/>
+        <hasBoundaryWall rdf:resource="http://www.chalmers.se/ssy236/robot_environment#wall_south"/>
+        <hasBoundaryWall rdf:resource="http://www.chalmers.se/ssy236/robot_environment#wall_east"/>
+        <hasBoundaryWall rdf:resource="http://www.chalmers.se/ssy236/robot_environment#wall_west"/>
+        <rdfs:label xml:lang="en">main_room</rdfs:label>
+    </owl:NamedIndividual>
+
+    <!-- Robot -->
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#tiago">
+        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Robot"/>
+        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
+        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">tiago</hasModelName>
+        <rdfs:label xml:lang="en">tiago</rdfs:label>
+    </owl:NamedIndividual>
+
+    <!-- Walls -->
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#wall_north">
+        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Walls"/>
+        <surrounds rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
+        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
+        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">wall_north</hasModelName>
+        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isGraspable>
+        <rdfs:label xml:lang="en">wall_north</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#wall_south">
+        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Walls"/>
+        <surrounds rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
+        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
+        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">wall_south</hasModelName>
+        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isGraspable>
+        <rdfs:label xml:lang="en">wall_south</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#wall_west">
+        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Walls"/>
+        <surrounds rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
+        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
+        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">wall_west</hasModelName>
+        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isGraspable>
+        <rdfs:label xml:lang="en">wall_west</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#wall_east">
+        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Walls"/>
+        <surrounds rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
+        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
+        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">wall_east</hasModelName>
+        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isGraspable>
+        <rdfs:label xml:lang="en">wall_east</rdfs:label>
+    </owl:NamedIndividual>
+
+    <!-- Wall Decoration: Painting -->
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#painting">
+        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Painting"/>
+        <mountedOn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#wall_west"/>
+        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
+        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">painting</hasModelName>
+        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isGraspable>
+        <rdfs:label xml:lang="en">painting</rdfs:label>
+    </owl:NamedIndividual>
+
+    <!-- Furniture -->
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#cafe_table">
+        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Table"/>
+        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
+        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">cafe_table</hasModelName>
+        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isGraspable>
+        <rdfs:label xml:lang="en">cafe_table</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#table">
+        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Table"/>
+        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
+        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">table</hasModelName>
+        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isGraspable>
+        <rdfs:label xml:lang="en">table</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#bookshelf">
+        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Bookshelf"/>
+        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
+        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bookshelf</hasModelName>
+        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isGraspable>
+        <rdfs:label xml:lang="en">bookshelf</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#first_2015_trash_can">
+        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#TrashCan"/>
+        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
+        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">first_2015_trash_can</hasModelName>
+        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isGraspable>
+        <rdfs:label xml:lang="en">first_2015_trash_can</rdfs:label>
+    </owl:NamedIndividual>
+
+    <!-- Movable Objects: Containers -->
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#bowl">
+        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Dishware"/>
+        <on rdf:resource="http://www.chalmers.se/ssy236/robot_environment#cafe_table"/>
+        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
+        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bowl</hasModelName>
+        <hasColor rdf:datatype="http://www.w3.org/2001/XMLSchema#string">white</hasColor>
+        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isGraspable>
+        <rdfs:label xml:lang="en">bowl</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#beer">
+        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#BeverageContainer"/>
+        <on rdf:resource="http://www.chalmers.se/ssy236/robot_environment#table"/>
+        <rightOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#coke_can"/>
+        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
+        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">beer</hasModelName>
+        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isGraspable>
+        <rdfs:label xml:lang="en">beer</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#coke_can">
+        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#BeverageContainer"/>
+        <on rdf:resource="http://www.chalmers.se/ssy236/robot_environment#table"/>
+        <leftOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#beer"/>
+        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
+        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">coke_can</hasModelName>
+        <hasColor rdf:datatype="http://www.w3.org/2001/XMLSchema#string">red</hasColor>
+        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isGraspable>
+        <rdfs:label xml:lang="en">coke_can</rdfs:label>
+    </owl:NamedIndividual>
+
+    <!-- Movable Objects: Books in the Bookshelf -->
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#book_1">
+        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Book"/>
+        <inShelfOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#bookshelf"/>
+        <leftOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#book_2"/>
+        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
+        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">book_1</hasModelName>
+        <hasColor rdf:datatype="http://www.w3.org/2001/XMLSchema#string">red</hasColor>
+        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isGraspable>
+        <rdfs:label xml:lang="en">book_1</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#book_2">
+        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Book"/>
+        <inShelfOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#bookshelf"/>
+        <rightOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#book_1"/>
+        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
+        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">book_2</hasModelName>
+        <hasColor rdf:datatype="http://www.w3.org/2001/XMLSchema#string">blue</hasColor>
+        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isGraspable>
+        <rdfs:label xml:lang="en">book_2</rdfs:label>
+    </owl:NamedIndividual>
+
+
+    <!--
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // General Disjointness Axioms
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    <rdf:Description>
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDisjointClasses"/>
+        <owl:members rdf:parseType="Collection">
+            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#Agent"/>
+            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject"/>
+            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#SpatialRegion"/>
+        </owl:members>
+    </rdf:Description>
+
+    <rdf:Description>
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDisjointClasses"/>
+        <owl:members rdf:parseType="Collection">
+            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#Furniture"/>
+            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#WallDecoration"/>
+            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#Walls"/>
+        </owl:members>
+    </rdf:Description>
+
+    <rdf:Description>
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDisjointClasses"/>
+        <owl:members rdf:parseType="Collection">
+            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#Bookshelf"/>
+            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#Table"/>
+            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#TrashCan"/>
+        </owl:members>
+    </rdf:Description>
+
+    <rdf:Description>
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDisjointClasses"/>
+        <owl:members rdf:parseType="Collection">
+            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#Container"/>
+            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#ReadableObject"/>
+        </owl:members>
+    </rdf:Description>
+
+    <rdf:Description>
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDisjointClasses"/>
+        <owl:members rdf:parseType="Collection">
+            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#BeverageContainer"/>
+            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#Dishware"/>
+        </owl:members>
+    </rdf:Description>
+</rdf:RDF>
