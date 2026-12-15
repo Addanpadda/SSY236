@@ -108,6 +108,11 @@ install(TARGETS
   RUNTIME DESTINATION share/${PROJECT_NAME}/bt_plugins
 )
 
+install(PROGRAMS
+  scripts/prolog_inference_node.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
 install(DIRECTORY
   launch
   config
