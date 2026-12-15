@@ -1,6 +1,7 @@
 #ifndef APPROACH_COLOR_BEHAVIOUR_HPP
 #define APPROACH_COLOR_BEHAVIOUR_HPP
 
+#include <atomic>
 #include <chrono>
 #include <mutex>
 
@@ -31,7 +32,8 @@ public:
 
     /**
      * Input ports (all optional, see the defaults in the .cpp):
-     *  image_topic, cmd_vel_topic, hue_min, hue_max (degrees), sat_min, sat_max, val_min, val_max,
+     *  image_topic, cmd_vel_topic, use_learned_classifier (default true: decision tree from learning/;
+     *  false: the hue/sat/val range below), hue_min, hue_max (degrees), sat_min, sat_max, val_min, val_max,
      *  The camera image with the detected colour highlighted is published on /table_detection/image (about 5 per second).
      *  min_area (smallest fraction of the image that counts as "seen"),
      *  target_model, robot_model (Gazebo model names), stop_distance (m, horizontal),
@@ -57,6 +59,7 @@ private:
 
     // Parameters, read in onStart()
     color_detector::ColorRange range;
+    std::atomic<bool> use_learned{true};  // learned decision tree (table_tree.hpp) or the hand-tuned range
     double min_area, stop_distance, search_speed, forward_speed, turn_gain, timeout_s;
     std::string target_model, robot_model;
 

@@ -3,6 +3,8 @@
 
 #include <cmath>
 
+#include "world_symbolic_perception/table_tree.hpp"
+
 using namespace std::chrono_literals;
 
 ApproachColorBehaviour::ApproachColorBehaviour(const std::string& name, const NodeConfig& conf, const RosNodeParams& params)
@@ -36,6 +38,9 @@ PortsList ApproachColorBehaviour::providedPorts()
 {
     return { InputPort<std::string>("image_topic", "/head_front_camera/rgb/image_raw", "Camera image topic"),
              InputPort<std::string>("cmd_vel_topic", "/mobile_base_controller/cmd_vel_unstamped", "Velocity command topic"),
+             InputPort<bool>("use_learned_classifier", true,
+                             "Recognise the table with the decision tree learned from labelled pixels (table_tree.hpp, "
+                             "see learning/); false = use the hand-tuned hue/sat/val range below"),
              // Light wood table top, measured from train.png: hue ~41 deg, saturation ~0.5, value ~0.57
              InputPort<double>("hue_min", 35.0, "Lowest hue of the target colour (degrees)"),
              InputPort<double>("hue_max", 48.0, "Highest hue of the target colour (degrees)"),
@@ -70,8 +75,14 @@ void ApproachColorBehaviour::on_image(const sensor_msgs::msg::Image::SharedPtr m
         return;
     }
 
+    const bool learned = this->use_learned.load();
+    const color_detector::RangeClassifier hand_tuned{ this->range };
+    const auto is_table = [&](double h, double s, double v) {
+        return learned ? table_tree::is_table(h, s, v) : hand_tuned(h, s, v);
+    };
+
     const auto blob = color_detector::detect(msg->data.data(), msg->width, msg->height, msg->step,
-                                             channels, bgr, this->range, this->min_area);
+                                             channels, bgr, is_table, this->min_area);
     bool do_annotate;
     {
         std::lock_guard<std::mutex> lock(this->mutex);
@@ -82,7 +93,7 @@ void ApproachColorBehaviour::on_image(const sensor_msgs::msg::Image::SharedPtr m
     if (do_annotate)
     {
         auto out = std::make_shared<sensor_msgs::msg::Image>(*msg);
-        color_detector::annotate(out->data.data(), out->width, out->height, out->step, channels, bgr, this->range);
+        color_detector::annotate(out->data.data(), out->width, out->height, out->step, channels, bgr, is_table);
         this->detection_pub->publish(*out);
     }
 
@@ -139,6 +150,9 @@ NodeStatus ApproachColorBehaviour::onStart()
     this->getInput("sat_max", this->range.sat_max);
     this->getInput("val_min", this->range.val_min);
     this->getInput("val_max", this->range.val_max);
+    bool learned = true;
+    this->getInput("use_learned_classifier", learned);
+    this->use_learned.store(learned);
     this->getInput("min_area", this->min_area);
     this->getInput("target_model", this->target_model);
     this->getInput("robot_model", this->robot_model);
@@ -159,8 +173,11 @@ NodeStatus ApproachColorBehaviour::onStart()
         this->running = true;
     }
     this->start_time = std::chrono::steady_clock::now();
-    RCLCPP_INFO(this->node->get_logger(), "Searching for the target colour (hue %.0f-%.0f)...",
-                this->range.hue_min, this->range.hue_max);
+    if (learned)
+        RCLCPP_INFO(this->node->get_logger(), "Searching for the table with the learned decision tree...");
+    else
+        RCLCPP_INFO(this->node->get_logger(), "Searching for the target colour (hue %.0f-%.0f)...",
+                    this->range.hue_min, this->range.hue_max);
     return NodeStatus::RUNNING;
 }
 
