@@ -103,6 +103,10 @@ find_package(nav_msgs REQUIRED)
 find_package(nav2_msgs REQUIRED)
 find_package(rclcpp_action REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(moveit_msgs REQUIRED)
+find_package(control_msgs REQUIRED)
+find_package(shape_msgs REQUIRED)
+find_package(trajectory_msgs REQUIRED)
 
 #############################################################
 # Behaviour for subscribing to the robot's camera images
@@ -117,6 +121,29 @@ target_link_libraries(camera_sub_plugin ${THIS_PACKAGE_DEPS} ${sensor_msgs_TARGE
 add_library(save_image_plugin SHARED src/behaviours/save_image_behaviour.cpp)
 target_compile_definitions(save_image_plugin PRIVATE BT_PLUGIN_EXPORT)
 target_link_libraries(save_image_plugin ${THIS_PACKAGE_DEPS} ${sensor_msgs_TARGETS} "${cpp_typesupport_target}")
+
+#############################################################
+# Behaviour for rotating towards and driving to a colour
+#############################################################
+add_library(approach_color_plugin SHARED src/behaviours/approach_color_behaviour.cpp)
+target_compile_definitions(approach_color_plugin PRIVATE BT_PLUGIN_EXPORT)
+target_link_libraries(approach_color_plugin ${THIS_PACKAGE_DEPS} ${sensor_msgs_TARGETS} "${cpp_typesupport_target}")
+
+#############################################################
+# Behaviour for driving to the middle of a table edge
+#############################################################
+add_library(align_to_table_plugin SHARED src/behaviours/align_to_table_behaviour.cpp)
+target_compile_definitions(align_to_table_plugin PRIVATE BT_PLUGIN_EXPORT)
+target_link_libraries(align_to_table_plugin ${THIS_PACKAGE_DEPS} rclcpp_action::rclcpp_action
+    ${control_msgs_TARGETS} ${trajectory_msgs_TARGETS} "${cpp_typesupport_target}")
+
+#############################################################
+# Behaviour for picking up an object with MoveIt
+#############################################################
+add_library(pick_bowl_plugin SHARED src/behaviours/pick_bowl_behaviour.cpp)
+target_compile_definitions(pick_bowl_plugin PRIVATE BT_PLUGIN_EXPORT)
+target_link_libraries(pick_bowl_plugin ${THIS_PACKAGE_DEPS} rclcpp_action::rclcpp_action
+    ${moveit_msgs_TARGETS} ${control_msgs_TARGETS} ${shape_msgs_TARGETS} ${trajectory_msgs_TARGETS} "${cpp_typesupport_target}")
 
 #############################################################
 # Behaviour for selecting the next object to patrol to
@@ -181,6 +208,9 @@ install(TARGETS
   check_goal_reached_plugin
   camera_sub_plugin
   save_image_plugin
+  approach_color_plugin
+  pick_bowl_plugin
+  align_to_table_plugin
   scan_3d_projector
   tree_executor
   DESTINATION lib/${PROJECT_NAME}
@@ -200,6 +230,9 @@ install(TARGETS
   check_goal_reached_plugin
   camera_sub_plugin
   save_image_plugin
+  approach_color_plugin
+  pick_bowl_plugin
+  align_to_table_plugin
   LIBRARY DESTINATION share/${PROJECT_NAME}/bt_plugins
   ARCHIVE DESTINATION share/${PROJECT_NAME}/bt_plugins
   RUNTIME DESTINATION share/${PROJECT_NAME}/bt_plugins

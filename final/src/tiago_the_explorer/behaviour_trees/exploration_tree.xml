@@ -56,4 +56,29 @@
             </Sequence>
         </RetryUntilSuccessful>
     </BehaviorTree>
+
+    <!-- Start with: ros2 action send_goal /behaviour_tree_server btcpp_ros2_interfaces/action/ExecuteTree "{target_tree: FetchPlate}"
+         Needs the stack launched with moveit:=True for the arm. -->
+    <BehaviorTree ID="FetchPlate">
+        <ReactiveSequence>
+            <!-- Keep saving camera images while the steps below run:
+                 /tmp/tiago_camera/raw.png    the plain camera image
+                 /tmp/tiago_camera/latest.png the same image with the detected table colour highlighted -->
+            <ForceSuccess>
+                <Sequence name="camera_capture">
+                    <CameraSubBehaviour name="camera_subscriber" topic_name="/head_front_camera/rgb/image_raw" image="{camera_image}" />
+                    <SaveImageBehaviour name="save_raw_image" image="{camera_image}" output_dir="/tmp/tiago_camera" filename="raw.png" />
+                    <SaveImageBehaviour name="save_detection_image" image="{camera_image}" output_dir="/tmp/tiago_camera" filename="latest.png" annotate="true" />
+                </Sequence>
+            </ForceSuccess>
+            <Sequence>
+                <!-- 1. Rotate until the table colour is seen, 2. drive towards it until we are stop_distance from the bowl -->
+                <ApproachColorBehaviour name="find_and_approach_table" target_model="bowl" stop_distance="1.00" />
+                <!-- 2b. Circle the table to the middle of its nearest edge and face the centre (an edge allows a much smaller standoff than a corner) -->
+                <AlignToTableBehaviour name="align_to_table_edge" table_name="cafe_table" standoff="0.83" />
+                <!-- 3. Pick up the bowl (the base is held in place while the arm moves) (position from Gazebo, arm moved with MoveIt, the table is added as an obstacle) -->
+                <PickBowlBehaviour name="pick_bowl" object_name="bowl" table_name="cafe_table" />
+            </Sequence>
+        </ReactiveSequence>
+    </BehaviorTree>
 </root>

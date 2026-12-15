@@ -1,6 +1,8 @@
 #ifndef SAVE_IMAGE_BEHAVIOUR_HPP
 #define SAVE_IMAGE_BEHAVIOUR_HPP
 
+#include <chrono>
+
 #include <behaviortree_cpp/action_node.h>
 #include <behaviortree_ros2/ros_node_params.hpp>
 #include <rclcpp/rclcpp.hpp>
@@ -25,6 +27,10 @@ public:
      *     * filename (std::string): file name used for every save; the file is overwritten
      *     * keep_history (bool): if true, the image is saved as <stamp>.png instead of
      *       overwriting <filename>, so that every saved image is kept
+     *     * min_period_s (double): save at most once per this many seconds (other ticks are skipped)
+     *     * annotate (bool): draw the detection of the table colour into the saved image (matching pixels
+     *       tinted magenta, bounding box, steering line); hue_min/hue_max (degrees), sat_min/sat_max,
+     *       val_min/val_max (0-1) define the colour, with the same defaults as ApproachColorBehaviour
      */
     static PortsList providedPorts();
 
@@ -32,6 +38,7 @@ public:
 
 private:
     rclcpp::Node::SharedPtr node;
+    std::chrono::steady_clock::time_point last_save;
 };
 
 #endif

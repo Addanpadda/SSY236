@@ -1,6 +1,8 @@
 #include "tiago_the_explorer/behaviours/save_image_behaviour.hpp"
 #include <behaviortree_ros2/plugins.hpp>
 
+#include "tiago_the_explorer/color_detector.hpp"
+
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -103,11 +105,27 @@ PortsList SaveImageBehaviour::providedPorts()
     return { InputPort<sensor_msgs::msg::Image>("image"),
              InputPort<std::string>("output_dir", "/tmp/tiago_camera", "Directory to save images into"),
              InputPort<std::string>("filename", "latest.png", "File name (overwritten on every save)"),
-             InputPort<bool>("keep_history", false, "Save as <stamp>.png instead of overwriting filename") };
+             InputPort<bool>("keep_history", false, "Save as <stamp>.png instead of overwriting filename"),
+             InputPort<double>("min_period_s", 1.0, "Save at most once per this many seconds"),
+             InputPort<bool>("annotate", false, "Draw the detection of the table colour into the image"),
+             InputPort<double>("hue_min", 35.0, "Lowest hue of the table colour (degrees)"),
+             InputPort<double>("hue_max", 48.0, "Highest hue of the table colour (degrees)"),
+             InputPort<double>("sat_min", 0.40, "Lowest saturation of the table colour (0-1)"),
+             InputPort<double>("sat_max", 0.68, "Highest saturation of the table colour (0-1)"),
+             InputPort<double>("val_min", 0.45, "Lowest value of the table colour (0-1)"),
+             InputPort<double>("val_max", 0.72, "Highest value of the table colour (0-1)") };
 }
 
 NodeStatus SaveImageBehaviour::tick()
 {
+    double min_period_s = 1.0;
+    this->getInput("min_period_s", min_period_s);
+    const auto now = std::chrono::steady_clock::now();
+    if (std::chrono::duration<double>(now - this->last_save).count() < min_period_s)
+    {
+        return NodeStatus::SUCCESS;  // saved recently, nothing to do
+    }
+
     sensor_msgs::msg::Image img;
     std::string output_dir, filename;
     bool keep_history = false;
@@ -137,6 +155,20 @@ NodeStatus SaveImageBehaviour::tick()
     {
         RCLCPP_WARN(this->node->get_logger(), "Received an empty or malformed image; not saving");
         return NodeStatus::FAILURE;
+    }
+
+    bool annotate = false;
+    this->getInput("annotate", annotate);
+    if (annotate && channels_in >= 3)
+    {
+        color_detector::ColorRange range = { 35.0, 48.0, 0.40, 0.68, 0.45, 0.72 };
+        this->getInput("hue_min", range.hue_min);
+        this->getInput("hue_max", range.hue_max);
+        this->getInput("sat_min", range.sat_min);
+        this->getInput("sat_max", range.sat_max);
+        this->getInput("val_min", range.val_min);
+        this->getInput("val_max", range.val_max);
+        color_detector::annotate(img.data.data(), img.width, img.height, img.step, channels_in, swap_rb, range);
     }
 
     std::vector<uint8_t> raw;
@@ -181,6 +213,7 @@ NodeStatus SaveImageBehaviour::tick()
             }
         }
         std::filesystem::rename(tmp_path, final_path);
+        this->last_save = now;
         RCLCPP_INFO_THROTTLE(this->node->get_logger(), *this->node->get_clock(), 5000,
                              "Saved %ux%u camera image to %s", img.width, img.height, final_path.c_str());
     }

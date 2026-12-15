@@ -23,6 +23,10 @@
   <depend>nav2_msgs</depend>
   <depend>rclcpp_action</depend>
   <depend>sensor_msgs</depend>
+  <depend>moveit_msgs</depend>
+  <depend>control_msgs</depend>
+  <depend>shape_msgs</depend>
+  <depend>trajectory_msgs</depend>
   <depend>robot_swiss_knife_msgs</depend>
   <depend>kb_interface</depend>
 

@@ -49,7 +49,7 @@ python3 /workspaces/ssy236/final/src/ssy236-dependencies/kb_interface/test/kb_st
 
 # ------------------------------------------------------------------------------
 # TERMINAL 4: Behaviour Tree Executor
-# (Wait for all 13 plugins + "Loaded BehaviorTree: exploration_tree.xml")
+# (Wait for all 16 plugins + "Loaded BehaviorTree: exploration_tree.xml")
 # ------------------------------------------------------------------------------
 source /workspaces/ssy236/final/src/install/setup.bash
 ros2 launch tiago_the_explorer tree_executor.launch.xml
