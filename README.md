@@ -14,3 +14,13 @@ ROS 2 Humble with the TIAGo simulation (Gazebo Classic) runs in a devcontainer, 
    source install/setup.bash
    ros2 launch world_perception tiago_gazebo.launch.py is_public_sim:=True base_type:=omni_base world_name:=custom_world
    ```
+
+## Final: find the table and drive to it
+
+`final/src/world_symbolic_perception` has a `GoToTable` behaviour tree next to the original `WorldPerception` tree. It finds the table by its colour in the head camera image and drives to it (`ApproachColorBehaviour`). It does not grasp anything.
+
+From `final/src` inside the devcontainer:
+```
+./world_symbolic_perception/scripts/run_all.sh --build --tree GoToTable
+```
+This starts Gazebo, the tree executor and sends the tree. The detected table colour is published on `/table_detection/image`. Use `--tree WorldPerception` for the original continuous perception tree (needs MongoDB on `localhost:27017`).

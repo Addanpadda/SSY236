@@ -25,4 +25,11 @@
             </Sequence>
         </RetryUntilSuccessful>
     </BehaviorTree>
+
+    <!-- Find the table by its colour in the camera image and drive to it.
+         Start with: ros2 action send_goal /behaviour_tree_server btcpp_ros2_interfaces/action/ExecuteTree "{target_tree: GoToTable}" -->
+    <BehaviorTree ID="GoToTable">
+        <!-- Rotate until the table colour is seen, then drive towards it until we are stop_distance from the bowl -->
+        <ApproachColorBehaviour name="find_and_approach_table" target_model="bowl" stop_distance="1.00" />
+    </BehaviorTree>
 </root>

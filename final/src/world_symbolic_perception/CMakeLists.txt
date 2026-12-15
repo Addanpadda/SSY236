@@ -21,6 +21,7 @@ find_package(gazebo_msgs REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(robot_swiss_knife_msgs REQUIRED)
+find_package(sensor_msgs REQUIRED)
 
 set(THIS_PACKAGE_DEPS
     behaviortree_ros2::behaviortree_ros2
@@ -81,6 +82,13 @@ add_library(update_kb_plugin SHARED src/behaviours/update_kb_behaviour.cpp)
 target_compile_definitions(update_kb_plugin PRIVATE BT_PLUGIN_EXPORT)
 target_link_libraries(update_kb_plugin ${THIS_PACKAGE_DEPS} "${cpp_typesupport_target}")
 
+#############################################################
+# Behaviour for finding the table by colour and driving to it
+#############################################################
+add_library(approach_color_plugin SHARED src/behaviours/approach_color_behaviour.cpp)
+target_compile_definitions(approach_color_plugin PRIVATE BT_PLUGIN_EXPORT)
+target_link_libraries(approach_color_plugin ${THIS_PACKAGE_DEPS} ${sensor_msgs_TARGETS} "${cpp_typesupport_target}")
+
 ##################
 # Behaviour trees
 ##################
@@ -93,6 +101,7 @@ install(TARGETS
   check_object_nearby_plugin
   calculate_symbol_values_plugin
   update_kb_plugin
+  approach_color_plugin
   tree_executor
   DESTINATION lib/${PROJECT_NAME}
 )
@@ -103,6 +112,7 @@ install(TARGETS
   check_object_nearby_plugin
   calculate_symbol_values_plugin
   update_kb_plugin
+  approach_color_plugin
   LIBRARY DESTINATION share/${PROJECT_NAME}/bt_plugins
   ARCHIVE DESTINATION share/${PROJECT_NAME}/bt_plugins
   RUNTIME DESTINATION share/${PROJECT_NAME}/bt_plugins
