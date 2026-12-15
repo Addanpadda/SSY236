@@ -1,7 +1,7 @@
 bt_action_server:
   ros__parameters:
     action_name: "behaviour_tree_server"
-    tick_frequency: 1
+    tick_frequency: 10
     ros_plugins_timeout: 1000
 
     plugins:

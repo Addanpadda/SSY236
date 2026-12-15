@@ -7,7 +7,6 @@
 namespace color_detector
 {
 
-/** HSV range: hue in degrees [0, 360), saturation and value in [0, 1]. */
 struct ColorRange
 {
     double hue_min, hue_max;
@@ -18,8 +17,8 @@ struct ColorRange
 struct Blob
 {
     bool found = false;
-    double area_fraction = 0.0;  // fraction of the image covered by matching pixels
-    double center_x = 0.0;       // mean x of matching pixels in [-1, 1]; negative is left of centre
+    double area_fraction = 0.0;
+    double center_x = 0.0;
 };
 
 inline void rgb_to_hsv(double r, double g, double b, double& h, double& s, double& v)
@@ -34,11 +33,15 @@ inline void rgb_to_hsv(double r, double g, double b, double& h, double& s, doubl
     if (h < 0.0) h += 360.0;
 }
 
-/**
- * Finds the pixels of a raw 8-bit image (rgb8/bgr8: 3 channels, rgba8/bgra8: 4 channels) whose
- * colour is inside `range`. Only every `stride`-th pixel in x and y is looked at, for speed.
- * `found` is true when at least `min_area_fraction` of the sampled pixels match.
- */
+inline bool matches_range(double h, double s, double v, const ColorRange& range)
+{
+    const bool hue_ok = range.hue_min <= range.hue_max
+        ? (h >= range.hue_min && h <= range.hue_max)
+        : (h >= range.hue_min || h <= range.hue_max);
+    return hue_ok && s >= range.sat_min && s <= range.sat_max &&
+           v >= range.val_min && v <= range.val_max;
+}
+
 inline Blob detect(const uint8_t* data, uint32_t width, uint32_t height, uint32_t row_step,
                    int channels, bool bgr, const ColorRange& range, double min_area_fraction,
                    uint32_t stride = 4)
@@ -57,8 +60,7 @@ inline Blob detect(const uint8_t* data, uint32_t width, uint32_t height, uint32_
             double h, s, v;
             rgb_to_hsv(p[bgr ? 2 : 0] / 255.0, p[1] / 255.0, p[bgr ? 0 : 2] / 255.0, h, s, v);
             ++sampled;
-            if (h >= range.hue_min && h <= range.hue_max && s >= range.sat_min && s <= range.sat_max &&
-                v >= range.val_min && v <= range.val_max)
+            if (matches_range(h, s, v, range))
             {
                 ++matched;
                 sum_x += x;
@@ -74,11 +76,6 @@ inline Blob detect(const uint8_t* data, uint32_t width, uint32_t height, uint32_
     return blob;
 }
 
-/**
- * Draws the detection into an image buffer (same format as detect()): every pixel inside `range`
- * is tinted magenta, the bounding box of those pixels is outlined in green and a white vertical
- * line marks their mean x (the position the robot steers towards).
- */
 inline void annotate(uint8_t* data, uint32_t width, uint32_t height, uint32_t row_step,
                      int channels, bool bgr, const ColorRange& range)
 {
@@ -98,10 +95,8 @@ inline void annotate(uint8_t* data, uint32_t width, uint32_t height, uint32_t ro
             uint8_t* p = data + static_cast<uint64_t>(y) * row_step + static_cast<uint64_t>(x) * channels;
             double h, s, v;
             rgb_to_hsv(p[bgr ? 2 : 0] / 255.0, p[1] / 255.0, p[bgr ? 0 : 2] / 255.0, h, s, v);
-            if (h >= range.hue_min && h <= range.hue_max && s >= range.sat_min && s <= range.sat_max &&
-                v >= range.val_min && v <= range.val_max)
+            if (matches_range(h, s, v, range))
             {
-                // 40% original + 60% magenta (255, 0, 255); R and B are the same so the channel order does not matter
                 p[0] = static_cast<uint8_t>(p[0] * 0.4 + 153);
                 p[1] = static_cast<uint8_t>(p[1] * 0.4);
                 p[2] = static_cast<uint8_t>(p[2] * 0.4 + 153);
@@ -112,7 +107,7 @@ inline void annotate(uint8_t* data, uint32_t width, uint32_t height, uint32_t ro
             }
         }
     }
-    if (matched < 50) return;  // nothing worth outlining
+    if (matched < 50) return;
 
     for (uint32_t x = min_x; x <= max_x; ++x)
         for (uint32_t t = 0; t < 2; ++t)

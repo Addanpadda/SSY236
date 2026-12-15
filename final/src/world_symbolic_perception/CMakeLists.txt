@@ -22,6 +22,11 @@ find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(robot_swiss_knife_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(rclcpp_action REQUIRED)
+find_package(moveit_msgs REQUIRED)
+find_package(control_msgs REQUIRED)
+find_package(shape_msgs REQUIRED)
+find_package(trajectory_msgs REQUIRED)
 
 set(THIS_PACKAGE_DEPS
     behaviortree_ros2::behaviortree_ros2
@@ -89,6 +94,16 @@ add_library(approach_color_plugin SHARED src/behaviours/approach_color_behaviour
 target_compile_definitions(approach_color_plugin PRIVATE BT_PLUGIN_EXPORT)
 target_link_libraries(approach_color_plugin ${THIS_PACKAGE_DEPS} ${sensor_msgs_TARGETS} "${cpp_typesupport_target}")
 
+add_library(align_to_book_plugin SHARED src/behaviours/align_to_book_behaviour.cpp)
+target_compile_definitions(align_to_book_plugin PRIVATE BT_PLUGIN_EXPORT)
+target_link_libraries(align_to_book_plugin ${THIS_PACKAGE_DEPS} rclcpp_action::rclcpp_action
+    ${control_msgs_TARGETS} ${trajectory_msgs_TARGETS} "${cpp_typesupport_target}")
+
+add_library(pick_book_plugin SHARED src/behaviours/pick_book_behaviour.cpp)
+target_compile_definitions(pick_book_plugin PRIVATE BT_PLUGIN_EXPORT)
+target_link_libraries(pick_book_plugin ${THIS_PACKAGE_DEPS} rclcpp_action::rclcpp_action
+    ${moveit_msgs_TARGETS} ${control_msgs_TARGETS} ${shape_msgs_TARGETS} ${trajectory_msgs_TARGETS} "${cpp_typesupport_target}")
+
 ##################
 # Behaviour trees
 ##################
@@ -102,6 +117,8 @@ install(TARGETS
   calculate_symbol_values_plugin
   update_kb_plugin
   approach_color_plugin
+  align_to_book_plugin
+  pick_book_plugin
   tree_executor
   DESTINATION lib/${PROJECT_NAME}
 )
@@ -113,6 +130,8 @@ install(TARGETS
   calculate_symbol_values_plugin
   update_kb_plugin
   approach_color_plugin
+  align_to_book_plugin
+  pick_book_plugin
   LIBRARY DESTINATION share/${PROJECT_NAME}/bt_plugins
   ARCHIVE DESTINATION share/${PROJECT_NAME}/bt_plugins
   RUNTIME DESTINATION share/${PROJECT_NAME}/bt_plugins
