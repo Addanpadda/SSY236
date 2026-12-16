@@ -69,6 +69,12 @@ ros2 pkg prefix "$PKG" >/dev/null 2>&1 \
     || die "$PKG not found. Build first: scripts/run_all.sh --build"
 
 # --- Pre-flight --------------------------------------------------------------------------------
+if [[ "$TREE" == "GoToTable" ]]; then
+    for mod in sklearn numpy matplotlib; do
+        python3 -c "import $mod" 2>/dev/null || die "Python module '$mod' is missing, so the table learning node cannot start. \
+Rebuild the devcontainer (VS Code: 'Dev Containers: Rebuild Container'; the Dockerfile installs python3-sklearn) and re-run."
+    done
+fi
 if [[ "$TREE" == "WorldPerception" ]]; then
     if ! (exec 3<>/dev/tcp/127.0.0.1/27017) 2>/dev/null; then
         die "MongoDB is not reachable on localhost:27017. Start it (systemctl --user start mongod.service) and re-run."
@@ -135,7 +141,15 @@ fi
 # --- 3. Table learning node (T02: learns to recognise the table online; GoToTable steers with it) ---
 if [[ "$TREE" == "GoToTable" ]]; then
     start table_learning ros2 launch "$PKG" table_learning.launch.py
-    wait_for "the table learning node" 120 has_topic /table_learning/detection
+    LEARN_PID="${PIDS[-1]}"
+    say "Waiting for the table learning node..."
+    for _ in $(seq 60); do
+        has_topic /table_learning/detection && break
+        kill -0 "$LEARN_PID" 2>/dev/null || die "The table learning node exited. See $LOG_DIR/table_learning.log"
+        sleep 2
+    done
+    has_topic /table_learning/detection \
+        || die "Timed out after 120s waiting for the table learning node (see $LOG_DIR/table_learning.log)"
 fi
 
 # --- 4. Behaviour tree executor + trigger the tree ---------------------------------------------
