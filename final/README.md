@@ -194,6 +194,10 @@ The node scores itself **test-then-train** (prequential evaluation, the usual me
 
 Because the table covers only a few percent of the image, accuracy is always close to 1. Look at precision, recall and F1, which ignore the huge "true other" cell.
 
+Confusion matrices from the latest committed run (left: the learned tree, right: the hand-tuned colour range on the same pixels; colour = share of the true class). The exact numbers are in [`online_metrics.md`](src/world_symbolic_perception/results/table_learning/online_metrics.md), the F1 over time in [`learning_curve.png`](src/world_symbolic_perception/results/table_learning/learning_curve.png):
+
+![Online confusion matrices of the table learning node](src/world_symbolic_perception/results/table_learning/confusion_matrices.png)
+
 #### Running it
 
 The learning node is started together with `GoToTable` by `run_all.sh` (see T03). On its own, next to a running simulation:
