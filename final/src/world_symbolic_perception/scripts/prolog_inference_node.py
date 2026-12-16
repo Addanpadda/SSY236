@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Created by Antigravity Gemini Neon 4
+# Checked and revised 16-12-2026
 """
 ROS 2 Prolog Runtime Inference Node (T01.3)
 
@@ -37,12 +39,19 @@ class PrologInferenceNode(Node):
     def __init__(self):
         super().__init__('prolog_inference_node')
 
+        share_dir = get_package_share_directory('world_symbolic_perception')
         default_prolog = os.path.join(
-            get_package_share_directory('world_symbolic_perception'),
+            share_dir,
             'prolog',
             'environment_inference.pl',
         )
+        default_ontology = os.path.join(
+            share_dir,
+            'ontology',
+            'robot_environment.owl',
+        )
         self.declare_parameter('prolog_file', default_prolog)
+        self.declare_parameter('ontology_file', default_ontology)
         self.declare_parameter('robot_name', 'tiago')
         self.declare_parameter('proximity_threshold_m', 1.5)
         self.declare_parameter('inference_period_s', 1.0)
@@ -51,6 +60,7 @@ class PrologInferenceNode(Node):
         self.declare_parameter('model_states_topic', '/gazebo/model_states')
 
         self.prolog_file = self.get_parameter('prolog_file').value
+        self.ontology_file = self.get_parameter('ontology_file').value
         self.robot_name = self.get_parameter('robot_name').value
         self.proximity_threshold_m = float(self.get_parameter('proximity_threshold_m').value)
         self.inference_period_s = float(self.get_parameter('inference_period_s').value)
@@ -83,17 +93,23 @@ class PrologInferenceNode(Node):
         self.timer = self.create_timer(self.inference_period_s, self._inference_cycle_cb)
         self.get_logger().info(
             f'Prolog runtime inference node started (prolog={self.prolog_file}, '
+            f'ontology={self.ontology_file}, '
             f'proximity_threshold={self.proximity_threshold_m} m)'
         )
 
     def _start_prolog_engine(self):
+        if self.ontology_file:
+            escaped_owl = self.ontology_file.replace('\\', '\\\\').replace("'", "\\'")
+            goal = f"run_json_server('{escaped_owl}'), halt(0)"
+        else:
+            goal = 'run_json_server, halt(0)'
         cmd = [
             'swipl',
             '-q',
             '-s',
             self.prolog_file,
             '-g',
-            'run_json_server, halt(0)',
+            goal,
             '-t',
             'halt(1)',
         ]
@@ -112,7 +128,16 @@ class PrologInferenceNode(Node):
         ready_msg = json.loads(ready_line)
         if ready_msg.get('status') != 'ready':
             raise RuntimeError(f'Unexpected SWI-Prolog startup response: {ready_msg}')
-        self.get_logger().info('SWI-Prolog ontology inference engine ready.')
+        triples = ready_msg.get('triples', 0)
+        fmt = ready_msg.get('format', 'unknown')
+        if triples == 0:
+            raise RuntimeError(
+                f'Ontology loaded 0 triples from {ready_msg.get("ontology")} (format={fmt})'
+            )
+        self.get_logger().info(
+            f'SWI-Prolog ontology inference engine ready '
+            f'(format={fmt}, triples={triples}, ontology={ready_msg.get("ontology")}).'
+        )
 
     def _query_prolog(self, payload: dict) -> dict:
         with self._prolog_lock:
