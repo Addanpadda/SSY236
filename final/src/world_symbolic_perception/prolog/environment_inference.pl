@@ -1,3 +1,5 @@
+% Created by Antigravity Gemini Neon 4
+% Checked and revised 16-12-2026
 /**
  * SSY236 Robot Environment Inference Knowledge Base (SWI-Prolog)
  *
@@ -40,17 +42,21 @@
     inferred_class_on_surface/2,
     inferred_object_category/2,
     collect_runtime_inferences/1,
-    run_json_server/0
+    run_json_server/0,
+    run_json_server/1
 ]).
 
 :- use_module(library(semweb/rdf_db)).
 :- use_module(library(semweb/rdfs)).
+:- use_module(library(sgml)).
 :- use_module(library(solution_sequences)).
 :- use_module(library(http/json)).
 
 :- rdf_register_prefix(env, 'http://www.chalmers.se/ssy236/robot_environment#').
 
 :- dynamic prolog_source_dir/1.
+:- dynamic loaded_ontology_path/1.
+:- dynamic loaded_ontology_format/1.
 :- prolog_load_context(directory, Dir),
    retractall(prolog_source_dir(_)),
    assertz(prolog_source_dir(Dir)).
@@ -79,10 +85,238 @@ load_environment_ontology :-
     load_environment_ontology(AbsPath).
 
 %% load_environment_ontology(+OwlFilePath)
-%  Loads the specified Protégé RDF/XML OWL file into the SWI-Prolog RDF store.
+%  Loads a Protégé .owl ontology file into the SWI-Prolog RDF store.
+%  Automatically detects and supports both OWL/XML (<Ontology ...>) and
+%  RDF/XML (<rdf:RDF ...>) serializations.
 load_environment_ontology(OwlFilePath) :-
+    absolute_file_name(OwlFilePath, AbsPath),
     rdf_reset_db,
-    rdf_load(OwlFilePath, [format(xml)]).
+    retractall(loaded_ontology_path(_)),
+    retractall(loaded_ontology_format(_)),
+    assertz(loaded_ontology_path(AbsPath)),
+    detect_owl_root(AbsPath, Root),
+    (   Root = element('http://www.w3.org/2002/07/owl#':'Ontology', Attrs, Children)
+    ->  load_owl_xml_dom(Attrs, Children),
+        assertz(loaded_ontology_format(owl_xml))
+    ;   rdf_load(AbsPath, [format(xml)]),
+        assertz(loaded_ontology_format(rdf_xml))
+    ).
+
+detect_owl_root(AbsPath, Root) :-
+    load_xml(AbsPath, Nodes, [dialect(xmlns), space(remove)]),
+    member(Root, Nodes),
+    Root = element(_, _, _),
+    !.
+
+%% ============================================================================
+%% 0. Native OWL/XML (.owl) Loader into SWI-Prolog RDF Store
+%% ============================================================================
+
+load_owl_xml_dom(Attrs, Children) :-
+    owl_xml_base(Attrs, BaseIri),
+    owl_xml_prefixes(Children, BaseIri, Prefixes),
+    (   member(''-DefaultNs, Prefixes)
+    ->  rdf_register_prefix(env, DefaultNs, [force(true)])
+    ;   true
+    ),
+    (   member(ontologyIRI=OntIri, Attrs)
+    ->  owl_assert_type(OntIri, 'http://www.w3.org/2002/07/owl#Ontology')
+    ;   true
+    ),
+    maplist(owl_process_element(BaseIri, Prefixes), Children).
+
+owl_xml_base(Attrs, BaseIri) :-
+    (   member('http://www.w3.org/XML/1998/namespace':base=Base, Attrs)
+    ->  BaseIri = Base
+    ;   member('xml:base'=Base, Attrs)
+    ->  BaseIri = Base
+    ;   member(ontologyIRI=Base, Attrs)
+    ->  BaseIri = Base
+    ;   BaseIri = 'http://www.chalmers.se/ssy236/robot_environment'
+    ).
+
+owl_xml_prefixes(Children, BaseIri, Prefixes) :-
+    findall(Name-Iri, (
+        member(element(_:'Prefix', PAttrs, _), Children),
+        member(name=Name, PAttrs),
+        member('IRI'=Iri, PAttrs)
+    ), Explicit),
+    (   member(''-_, Explicit)
+    ->  Prefixes = Explicit
+    ;   atomic_list_concat([BaseIri, '#'], DefaultBase),
+        Prefixes = [''-DefaultBase | Explicit]
+    ).
+
+owl_resolve_iri(Attrs, BaseIri, Prefixes, FullIri) :-
+    (   member('IRI'=Raw, Attrs)
+    ->  owl_expand_iri(Raw, BaseIri, Prefixes, FullIri)
+    ;   member(abbreviatedIRI=Abbr, Attrs)
+    ->  owl_expand_abbreviated(Abbr, BaseIri, Prefixes, FullIri)
+    ).
+
+owl_expand_iri(Raw, BaseIri, Prefixes, FullIri) :-
+    (   (   sub_atom(Raw, 0, _, _, 'http://')
+        ;   sub_atom(Raw, 0, _, _, 'https://')
+        ;   sub_atom(Raw, 0, _, _, 'urn:')
+        )
+    ->  FullIri = Raw
+    ;   sub_atom(Raw, 0, 1, _, '#')
+    ->  atom_concat(BaseIri, Raw, FullIri)
+    ;   member(''-DefaultNs, Prefixes)
+    ->  atom_concat(DefaultNs, Raw, FullIri)
+    ;   atomic_list_concat([BaseIri, '#', Raw], FullIri)
+    ).
+
+owl_expand_abbreviated(Abbr, BaseIri, Prefixes, FullIri) :-
+    (   sub_atom(Abbr, Before, 1, After, ':')
+    ->  sub_atom(Abbr, 0, Before, _, PrefixName),
+        Skip is Before + 1,
+        sub_atom(Abbr, Skip, After, 0, Local),
+        (   member(PrefixName-Ns, Prefixes)
+        ->  atom_concat(Ns, Local, FullIri)
+        ;   owl_standard_prefix(PrefixName, Ns)
+        ->  atom_concat(Ns, Local, FullIri)
+        ;   atomic_list_concat([BaseIri, '#', Local], FullIri)
+        )
+    ;   owl_expand_iri(Abbr, BaseIri, Prefixes, FullIri)
+    ).
+
+owl_standard_prefix(owl,  'http://www.w3.org/2002/07/owl#').
+owl_standard_prefix(rdf,  'http://www.w3.org/1999/02/22-rdf-syntax-ns#').
+owl_standard_prefix(rdfs, 'http://www.w3.org/2000/01/rdf-schema#').
+owl_standard_prefix(xsd,  'http://www.w3.org/2001/XMLSchema#').
+
+owl_assert_type(Subject, TypeIri) :-
+    rdf_global_id(rdf:type, RdfType),
+    rdf_assert(Subject, RdfType, TypeIri).
+
+owl_literal_value(element(_:'Literal', LAttrs, LContent), LiteralTerm) :-
+    (   LContent = [Text]
+    ->  true
+    ;   atomic_list_concat(LContent, Text)
+    ),
+    (   member(datatypeIRI=DT, LAttrs)
+    ->  LiteralTerm = literal(type(DT, Text))
+    ;   (   member('http://www.w3.org/XML/1998/namespace':lang=Lang, LAttrs)
+        ;   member('xml:lang'=Lang, LAttrs)
+        )
+    ->  LiteralTerm = literal(lang(Lang, Text))
+    ;   LiteralTerm = literal(Text)
+    ).
+
+owl_elem_local(element(_:Local, Attrs, Children), Local, Attrs, Children) :- !.
+owl_elem_local(element(Local, Attrs, Children), Local, Attrs, Children).
+
+owl_entity_iri(Elem, BaseIri, Prefixes, Iri) :-
+    owl_elem_local(Elem, Local, Attrs, Content),
+    (   Local == 'IRI',
+        Content = [Raw]
+    ->  owl_expand_iri(Raw, BaseIri, Prefixes, Iri)
+    ;   owl_resolve_iri(Attrs, BaseIri, Prefixes, Iri)
+    ).
+
+owl_is_annotation(Elem) :-
+    owl_elem_local(Elem, 'Annotation', _, _).
+
+owl_process_element(BaseIri, Prefixes, Elem) :-
+    owl_elem_local(Elem, Local, _Attrs, RawChildren),
+    exclude(owl_is_annotation, RawChildren, Children),
+    owl_handle_axiom(Local, Children, BaseIri, Prefixes),
+    !.
+owl_process_element(_, _, _).
+
+owl_handle_axiom('Declaration', [Target], BaseIri, Prefixes) :-
+    owl_elem_local(Target, Kind, TAttrs, _),
+    owl_resolve_iri(TAttrs, BaseIri, Prefixes, Iri),
+    owl_declaration_type(Kind, OwlType),
+    owl_assert_type(Iri, OwlType).
+
+owl_handle_axiom('SubClassOf', [SubElem, SuperElem], BaseIri, Prefixes) :-
+    owl_entity_iri(SubElem, BaseIri, Prefixes, SubIri),
+    owl_entity_iri(SuperElem, BaseIri, Prefixes, SuperIri),
+    rdf_global_id(rdfs:subClassOf, SubClassOf),
+    rdf_assert(SubIri, SubClassOf, SuperIri).
+
+owl_handle_axiom('ClassAssertion', [ClassElem, IndElem], BaseIri, Prefixes) :-
+    owl_entity_iri(ClassElem, BaseIri, Prefixes, ClassIri),
+    owl_entity_iri(IndElem, BaseIri, Prefixes, IndIri),
+    owl_assert_type(IndIri, ClassIri).
+
+owl_handle_axiom('ObjectPropertyAssertion', [PropElem, SubjElem, ObjElem], BaseIri, Prefixes) :-
+    owl_entity_iri(PropElem, BaseIri, Prefixes, PropIri),
+    owl_entity_iri(SubjElem, BaseIri, Prefixes, SubjIri),
+    owl_entity_iri(ObjElem, BaseIri, Prefixes, ObjIri),
+    rdf_assert(SubjIri, PropIri, ObjIri).
+
+owl_handle_axiom('DataPropertyAssertion', [PropElem, SubjElem, LitElem], BaseIri, Prefixes) :-
+    owl_entity_iri(PropElem, BaseIri, Prefixes, PropIri),
+    owl_entity_iri(SubjElem, BaseIri, Prefixes, SubjIri),
+    owl_literal_value(LitElem, LitTerm),
+    rdf_assert(SubjIri, PropIri, LitTerm).
+
+owl_handle_axiom('SubObjectPropertyOf', [SubElem, SuperElem], BaseIri, Prefixes) :-
+    owl_entity_iri(SubElem, BaseIri, Prefixes, SubIri),
+    owl_entity_iri(SuperElem, BaseIri, Prefixes, SuperIri),
+    rdf_global_id(rdfs:subPropertyOf, SubPropOf),
+    rdf_assert(SubIri, SubPropOf, SuperIri).
+
+owl_handle_axiom('InverseObjectProperties', [P1Elem, P2Elem], BaseIri, Prefixes) :-
+    owl_entity_iri(P1Elem, BaseIri, Prefixes, P1Iri),
+    owl_entity_iri(P2Elem, BaseIri, Prefixes, P2Iri),
+    rdf_assert(P1Iri, 'http://www.w3.org/2002/07/owl#inverseOf', P2Iri).
+
+owl_handle_axiom('ObjectPropertyDomain', [PropElem, DomElem], BaseIri, Prefixes) :-
+    owl_entity_iri(PropElem, BaseIri, Prefixes, PropIri),
+    owl_entity_iri(DomElem, BaseIri, Prefixes, DomIri),
+    rdf_global_id(rdfs:domain, RdfsDomain),
+    rdf_assert(PropIri, RdfsDomain, DomIri).
+
+owl_handle_axiom('ObjectPropertyRange', [PropElem, RangeElem], BaseIri, Prefixes) :-
+    owl_entity_iri(PropElem, BaseIri, Prefixes, PropIri),
+    owl_entity_iri(RangeElem, BaseIri, Prefixes, RangeIri),
+    rdf_global_id(rdfs:range, RdfsRange),
+    rdf_assert(PropIri, RdfsRange, RangeIri).
+
+owl_handle_axiom('DataPropertyDomain', [PropElem, DomElem], BaseIri, Prefixes) :-
+    owl_entity_iri(PropElem, BaseIri, Prefixes, PropIri),
+    owl_entity_iri(DomElem, BaseIri, Prefixes, DomIri),
+    rdf_global_id(rdfs:domain, RdfsDomain),
+    rdf_assert(PropIri, RdfsDomain, DomIri).
+
+owl_handle_axiom('DataPropertyRange', [PropElem, RangeElem], BaseIri, Prefixes) :-
+    owl_entity_iri(PropElem, BaseIri, Prefixes, PropIri),
+    owl_entity_iri(RangeElem, BaseIri, Prefixes, RangeIri),
+    rdf_global_id(rdfs:range, RdfsRange),
+    rdf_assert(PropIri, RdfsRange, RangeIri).
+
+owl_handle_axiom('DisjointClasses', ClassElems, BaseIri, Prefixes) :-
+    maplist(owl_entity_iri_rev(BaseIri, Prefixes), ClassElems, Iris),
+    forall(
+        (   nth0(I, Iris, C1),
+            nth0(J, Iris, C2),
+            I < J
+        ),
+        rdf_assert(C1, 'http://www.w3.org/2002/07/owl#disjointWith', C2)
+    ).
+
+owl_handle_axiom('AnnotationAssertion', [PropElem, SubjElem, ValElem], BaseIri, Prefixes) :-
+    owl_entity_iri(PropElem, BaseIri, Prefixes, PropIri),
+    owl_entity_iri(SubjElem, BaseIri, Prefixes, SubjIri),
+    (   owl_literal_value(ValElem, ValTerm)
+    ->  rdf_assert(SubjIri, PropIri, ValTerm)
+    ;   owl_entity_iri(ValElem, BaseIri, Prefixes, ValIri)
+    ->  rdf_assert(SubjIri, PropIri, ValIri)
+    ;   true
+    ).
+
+owl_entity_iri_rev(BaseIri, Prefixes, Elem, Iri) :-
+    owl_entity_iri(Elem, BaseIri, Prefixes, Iri).
+
+owl_declaration_type('Class',              'http://www.w3.org/2002/07/owl#Class').
+owl_declaration_type('ObjectProperty',     'http://www.w3.org/2002/07/owl#ObjectProperty').
+owl_declaration_type('DataProperty',       'http://www.w3.org/2002/07/owl#DatatypeProperty').
+owl_declaration_type('AnnotationProperty', 'http://www.w3.org/2002/07/owl#AnnotationProperty').
+owl_declaration_type('NamedIndividual',    'http://www.w3.org/2002/07/owl#NamedIndividual').
 
 
 %% ============================================================================
@@ -378,10 +612,27 @@ run_json_server :-
     set_stream(user_input, encoding(utf8)),
     set_stream(user_output, encoding(utf8)),
     load_environment_ontology,
-    json_write_dict(user_output, _{status: ready}, [width(0)]),
-    nl(user_output),
-    flush_output(user_output),
+    emit_ready_message,
     json_server_loop.
+
+run_json_server(OwlFilePath) :-
+    set_stream(user_input, encoding(utf8)),
+    set_stream(user_output, encoding(utf8)),
+    load_environment_ontology(OwlFilePath),
+    emit_ready_message,
+    json_server_loop.
+
+emit_ready_message :-
+    ( loaded_ontology_path(Path) -> true ; Path = '' ),
+    ( loaded_ontology_format(Fmt) -> true ; Fmt = unknown ),
+    rdf_statistics(triples(Triples)),
+    json_write_dict(
+        user_output,
+        _{status: ready, ontology: Path, format: Fmt, triples: Triples},
+        [width(0)]
+    ),
+    nl(user_output),
+    flush_output(user_output).
 
 json_server_loop :-
     read_line_to_string(user_input, Line),
@@ -430,11 +681,21 @@ handle_cmd("set_robot_near", Req, _{status: ok}) :-
 handle_cmd("infer", _Req, _{status: ok, inferences: Inferences}) :-
     collect_runtime_inferences(Inferences).
 
+handle_cmd("load_ontology", Req, _{status: ok, ontology: Path, format: Fmt, triples: Triples}) :-
+    atom_string(OwlPath, Req.path),
+    load_environment_ontology(OwlPath),
+    ( loaded_ontology_path(Path) -> true ; Path = OwlPath ),
+    ( loaded_ontology_format(Fmt) -> true ; Fmt = unknown ),
+    rdf_statistics(triples(Triples)).
+
 handle_cmd("reset_runtime", _Req, _{status: ok}) :-
     retractall(runtime_observed(_)),
     retractall(runtime_relation(_, _, _)),
     retractall(runtime_robot_near(_, _)),
-    load_environment_ontology.
+    (   loaded_ontology_path(Path)
+    ->  load_environment_ontology(Path)
+    ;   load_environment_ontology
+    ).
 
 handle_cmd(Other, _Req, _{status: error, error: Msg}) :-
     format(string(Msg), 'Unknown command: ~w', [Other]).
