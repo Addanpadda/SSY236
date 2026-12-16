@@ -1,487 +1,1100 @@
 <?xml version="1.0"?>
-<rdf:RDF xmlns="http://www.chalmers.se/ssy236/robot_environment#"
+<Ontology xmlns="http://www.w3.org/2002/07/owl#"
      xml:base="http://www.chalmers.se/ssy236/robot_environment"
-     xmlns:owl="http://www.w3.org/2002/07/owl#"
      xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
      xmlns:xml="http://www.w3.org/XML/1998/namespace"
      xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
-     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#">
-    <owl:Ontology rdf:about="http://www.chalmers.se/ssy236/robot_environment">
-        <rdfs:label xml:lang="en">SSY236 Robot Environment Ontology</rdfs:label>
-        <rdfs:comment xml:lang="en">Protégé-compatible OWL ontology describing the Gazebo room environment, stationary and movable objects, walls, bookshelf books, wall painting, and spatial relations for Prolog inference.</rdfs:comment>
-    </owl:Ontology>
+     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+     ontologyIRI="http://www.chalmers.se/ssy236/robot_environment">
+    <Prefix name="" IRI="http://www.chalmers.se/ssy236/robot_environment#"/>
+    <Prefix name="owl" IRI="http://www.w3.org/2002/07/owl#"/>
+    <Prefix name="rdf" IRI="http://www.w3.org/1999/02/22-rdf-syntax-ns#"/>
+    <Prefix name="xml" IRI="http://www.w3.org/XML/1998/namespace"/>
+    <Prefix name="xsd" IRI="http://www.w3.org/2001/XMLSchema#"/>
+    <Prefix name="rdfs" IRI="http://www.w3.org/2000/01/rdf-schema#"/>
+    <Annotation>
+        <AnnotationProperty abbreviatedIRI="rdfs:comment"/>
+        <Literal xml:lang="en">Protégé-compatible OWL ontology describing the Gazebo room environment, stationary and movable objects, walls, bookshelf books, wall painting, and spatial relations for Prolog inference.</Literal>
+    </Annotation>
+    <Annotation>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <Literal xml:lang="en">SSY236 Robot Environment Ontology</Literal>
+    </Annotation>
+    <Declaration>
+        <Class IRI="#Agent"/>
+    </Declaration>
+    <Declaration>
+        <Class IRI="#BeverageContainer"/>
+    </Declaration>
+    <Declaration>
+        <Class IRI="#Book"/>
+    </Declaration>
+    <Declaration>
+        <Class IRI="#Bookshelf"/>
+    </Declaration>
+    <Declaration>
+        <Class IRI="#Container"/>
+    </Declaration>
+    <Declaration>
+        <Class IRI="#Dishware"/>
+    </Declaration>
+    <Declaration>
+        <Class IRI="#EnvironmentEntity"/>
+    </Declaration>
+    <Declaration>
+        <Class IRI="#Furniture"/>
+    </Declaration>
+    <Declaration>
+        <Class IRI="#MovableObject"/>
+    </Declaration>
+    <Declaration>
+        <Class IRI="#Painting"/>
+    </Declaration>
+    <Declaration>
+        <Class IRI="#PhysicalObject"/>
+    </Declaration>
+    <Declaration>
+        <Class IRI="#ReadableObject"/>
+    </Declaration>
+    <Declaration>
+        <Class IRI="#Robot"/>
+    </Declaration>
+    <Declaration>
+        <Class IRI="#Room"/>
+    </Declaration>
+    <Declaration>
+        <Class IRI="#SpatialRegion"/>
+    </Declaration>
+    <Declaration>
+        <Class IRI="#StationaryObject"/>
+    </Declaration>
+    <Declaration>
+        <Class IRI="#Table"/>
+    </Declaration>
+    <Declaration>
+        <Class IRI="#TrashCan"/>
+    </Declaration>
+    <Declaration>
+        <Class IRI="#WallDecoration"/>
+    </Declaration>
+    <Declaration>
+        <Class IRI="#Walls"/>
+    </Declaration>
+    <Declaration>
+        <ObjectProperty IRI="#hasBoundaryWall"/>
+    </Declaration>
+    <Declaration>
+        <ObjectProperty IRI="#inShelfOf"/>
+    </Declaration>
+    <Declaration>
+        <ObjectProperty IRI="#leftOf"/>
+    </Declaration>
+    <Declaration>
+        <ObjectProperty IRI="#locatedIn"/>
+    </Declaration>
+    <Declaration>
+        <ObjectProperty IRI="#mountedOn"/>
+    </Declaration>
+    <Declaration>
+        <ObjectProperty IRI="#on"/>
+    </Declaration>
+    <Declaration>
+        <ObjectProperty IRI="#rightOf"/>
+    </Declaration>
+    <Declaration>
+        <ObjectProperty IRI="#spatialRelation"/>
+    </Declaration>
+    <Declaration>
+        <ObjectProperty IRI="#surrounds"/>
+    </Declaration>
+    <Declaration>
+        <DataProperty IRI="#hasColor"/>
+    </Declaration>
+    <Declaration>
+        <DataProperty IRI="#hasModelName"/>
+    </Declaration>
+    <Declaration>
+        <DataProperty IRI="#isGraspable"/>
+    </Declaration>
+    <Declaration>
+        <NamedIndividual IRI="#beer"/>
+    </Declaration>
+    <Declaration>
+        <NamedIndividual IRI="#book_1"/>
+    </Declaration>
+    <Declaration>
+        <NamedIndividual IRI="#book_2"/>
+    </Declaration>
+    <Declaration>
+        <NamedIndividual IRI="#bookshelf"/>
+    </Declaration>
+    <Declaration>
+        <NamedIndividual IRI="#bowl"/>
+    </Declaration>
+    <Declaration>
+        <NamedIndividual IRI="#cafe_table"/>
+    </Declaration>
+    <Declaration>
+        <NamedIndividual IRI="#coke_can"/>
+    </Declaration>
+    <Declaration>
+        <NamedIndividual IRI="#first_2015_trash_can"/>
+    </Declaration>
+    <Declaration>
+        <NamedIndividual IRI="#main_room"/>
+    </Declaration>
+    <Declaration>
+        <NamedIndividual IRI="#painting"/>
+    </Declaration>
+    <Declaration>
+        <NamedIndividual IRI="#table"/>
+    </Declaration>
+    <Declaration>
+        <NamedIndividual IRI="#tiago"/>
+    </Declaration>
+    <Declaration>
+        <NamedIndividual IRI="#wall_east"/>
+    </Declaration>
+    <Declaration>
+        <NamedIndividual IRI="#wall_north"/>
+    </Declaration>
+    <Declaration>
+        <NamedIndividual IRI="#wall_south"/>
+    </Declaration>
+    <Declaration>
+        <NamedIndividual IRI="#wall_west"/>
+    </Declaration>
+    <SubClassOf>
+        <Class IRI="#Agent"/>
+        <Class IRI="#EnvironmentEntity"/>
+    </SubClassOf>
+    <SubClassOf>
+        <Class IRI="#BeverageContainer"/>
+        <Class IRI="#Container"/>
+    </SubClassOf>
+    <SubClassOf>
+        <Class IRI="#Book"/>
+        <Class IRI="#ReadableObject"/>
+    </SubClassOf>
+    <SubClassOf>
+        <Class IRI="#Bookshelf"/>
+        <Class IRI="#Furniture"/>
+    </SubClassOf>
+    <SubClassOf>
+        <Class IRI="#Container"/>
+        <Class IRI="#MovableObject"/>
+    </SubClassOf>
+    <SubClassOf>
+        <Class IRI="#Dishware"/>
+        <Class IRI="#Container"/>
+    </SubClassOf>
+    <SubClassOf>
+        <Class IRI="#Furniture"/>
+        <Class IRI="#StationaryObject"/>
+    </SubClassOf>
+    <SubClassOf>
+        <Class IRI="#MovableObject"/>
+        <Class IRI="#PhysicalObject"/>
+    </SubClassOf>
+    <SubClassOf>
+        <Class IRI="#Painting"/>
+        <Class IRI="#WallDecoration"/>
+    </SubClassOf>
+    <SubClassOf>
+        <Class IRI="#PhysicalObject"/>
+        <Class IRI="#EnvironmentEntity"/>
+    </SubClassOf>
+    <SubClassOf>
+        <Class IRI="#ReadableObject"/>
+        <Class IRI="#MovableObject"/>
+    </SubClassOf>
+    <SubClassOf>
+        <Class IRI="#Robot"/>
+        <Class IRI="#Agent"/>
+    </SubClassOf>
+    <SubClassOf>
+        <Class IRI="#Room"/>
+        <Class IRI="#SpatialRegion"/>
+    </SubClassOf>
+    <SubClassOf>
+        <Class IRI="#SpatialRegion"/>
+        <Class IRI="#EnvironmentEntity"/>
+    </SubClassOf>
+    <SubClassOf>
+        <Class IRI="#StationaryObject"/>
+        <Class IRI="#PhysicalObject"/>
+    </SubClassOf>
+    <SubClassOf>
+        <Class IRI="#Table"/>
+        <Class IRI="#Furniture"/>
+    </SubClassOf>
+    <SubClassOf>
+        <Class IRI="#TrashCan"/>
+        <Class IRI="#Furniture"/>
+    </SubClassOf>
+    <SubClassOf>
+        <Class IRI="#WallDecoration"/>
+        <Class IRI="#StationaryObject"/>
+    </SubClassOf>
+    <SubClassOf>
+        <Class IRI="#Walls"/>
+        <Class IRI="#StationaryObject"/>
+    </SubClassOf>
+    <DisjointClasses>
+        <Class IRI="#Agent"/>
+        <Class IRI="#PhysicalObject"/>
+        <Class IRI="#SpatialRegion"/>
+    </DisjointClasses>
+    <DisjointClasses>
+        <Class IRI="#BeverageContainer"/>
+        <Class IRI="#Dishware"/>
+    </DisjointClasses>
+    <DisjointClasses>
+        <Class IRI="#Bookshelf"/>
+        <Class IRI="#Table"/>
+        <Class IRI="#TrashCan"/>
+    </DisjointClasses>
+    <DisjointClasses>
+        <Class IRI="#Container"/>
+        <Class IRI="#ReadableObject"/>
+    </DisjointClasses>
+    <DisjointClasses>
+        <Class IRI="#Furniture"/>
+        <Class IRI="#WallDecoration"/>
+        <Class IRI="#Walls"/>
+    </DisjointClasses>
+    <DisjointClasses>
+        <Class IRI="#MovableObject"/>
+        <Class IRI="#StationaryObject"/>
+    </DisjointClasses>
+    <ClassAssertion>
+        <Class IRI="#BeverageContainer"/>
+        <NamedIndividual IRI="#beer"/>
+    </ClassAssertion>
+    <ClassAssertion>
+        <Class IRI="#Book"/>
+        <NamedIndividual IRI="#book_1"/>
+    </ClassAssertion>
+    <ClassAssertion>
+        <Class IRI="#Book"/>
+        <NamedIndividual IRI="#book_2"/>
+    </ClassAssertion>
+    <ClassAssertion>
+        <Class IRI="#Bookshelf"/>
+        <NamedIndividual IRI="#bookshelf"/>
+    </ClassAssertion>
+    <ClassAssertion>
+        <Class IRI="#Dishware"/>
+        <NamedIndividual IRI="#bowl"/>
+    </ClassAssertion>
+    <ClassAssertion>
+        <Class IRI="#Table"/>
+        <NamedIndividual IRI="#cafe_table"/>
+    </ClassAssertion>
+    <ClassAssertion>
+        <Class IRI="#BeverageContainer"/>
+        <NamedIndividual IRI="#coke_can"/>
+    </ClassAssertion>
+    <ClassAssertion>
+        <Class IRI="#TrashCan"/>
+        <NamedIndividual IRI="#first_2015_trash_can"/>
+    </ClassAssertion>
+    <ClassAssertion>
+        <Class IRI="#Room"/>
+        <NamedIndividual IRI="#main_room"/>
+    </ClassAssertion>
+    <ClassAssertion>
+        <Class IRI="#Painting"/>
+        <NamedIndividual IRI="#painting"/>
+    </ClassAssertion>
+    <ClassAssertion>
+        <Class IRI="#Table"/>
+        <NamedIndividual IRI="#table"/>
+    </ClassAssertion>
+    <ClassAssertion>
+        <Class IRI="#Robot"/>
+        <NamedIndividual IRI="#tiago"/>
+    </ClassAssertion>
+    <ClassAssertion>
+        <Class IRI="#Walls"/>
+        <NamedIndividual IRI="#wall_east"/>
+    </ClassAssertion>
+    <ClassAssertion>
+        <Class IRI="#Walls"/>
+        <NamedIndividual IRI="#wall_north"/>
+    </ClassAssertion>
+    <ClassAssertion>
+        <Class IRI="#Walls"/>
+        <NamedIndividual IRI="#wall_south"/>
+    </ClassAssertion>
+    <ClassAssertion>
+        <Class IRI="#Walls"/>
+        <NamedIndividual IRI="#wall_west"/>
+    </ClassAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#locatedIn"/>
+        <NamedIndividual IRI="#beer"/>
+        <NamedIndividual IRI="#main_room"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#on"/>
+        <NamedIndividual IRI="#beer"/>
+        <NamedIndividual IRI="#table"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#rightOf"/>
+        <NamedIndividual IRI="#beer"/>
+        <NamedIndividual IRI="#coke_can"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#inShelfOf"/>
+        <NamedIndividual IRI="#book_1"/>
+        <NamedIndividual IRI="#bookshelf"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#leftOf"/>
+        <NamedIndividual IRI="#book_1"/>
+        <NamedIndividual IRI="#book_2"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#locatedIn"/>
+        <NamedIndividual IRI="#book_1"/>
+        <NamedIndividual IRI="#main_room"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#inShelfOf"/>
+        <NamedIndividual IRI="#book_2"/>
+        <NamedIndividual IRI="#bookshelf"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#locatedIn"/>
+        <NamedIndividual IRI="#book_2"/>
+        <NamedIndividual IRI="#main_room"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#rightOf"/>
+        <NamedIndividual IRI="#book_2"/>
+        <NamedIndividual IRI="#book_1"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#locatedIn"/>
+        <NamedIndividual IRI="#bookshelf"/>
+        <NamedIndividual IRI="#main_room"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#locatedIn"/>
+        <NamedIndividual IRI="#bowl"/>
+        <NamedIndividual IRI="#main_room"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#on"/>
+        <NamedIndividual IRI="#bowl"/>
+        <NamedIndividual IRI="#cafe_table"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#locatedIn"/>
+        <NamedIndividual IRI="#cafe_table"/>
+        <NamedIndividual IRI="#main_room"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#leftOf"/>
+        <NamedIndividual IRI="#coke_can"/>
+        <NamedIndividual IRI="#beer"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#locatedIn"/>
+        <NamedIndividual IRI="#coke_can"/>
+        <NamedIndividual IRI="#main_room"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#on"/>
+        <NamedIndividual IRI="#coke_can"/>
+        <NamedIndividual IRI="#table"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#locatedIn"/>
+        <NamedIndividual IRI="#first_2015_trash_can"/>
+        <NamedIndividual IRI="#main_room"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#hasBoundaryWall"/>
+        <NamedIndividual IRI="#main_room"/>
+        <NamedIndividual IRI="#wall_east"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#hasBoundaryWall"/>
+        <NamedIndividual IRI="#main_room"/>
+        <NamedIndividual IRI="#wall_north"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#hasBoundaryWall"/>
+        <NamedIndividual IRI="#main_room"/>
+        <NamedIndividual IRI="#wall_south"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#hasBoundaryWall"/>
+        <NamedIndividual IRI="#main_room"/>
+        <NamedIndividual IRI="#wall_west"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#locatedIn"/>
+        <NamedIndividual IRI="#painting"/>
+        <NamedIndividual IRI="#main_room"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#mountedOn"/>
+        <NamedIndividual IRI="#painting"/>
+        <NamedIndividual IRI="#wall_west"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#locatedIn"/>
+        <NamedIndividual IRI="#table"/>
+        <NamedIndividual IRI="#main_room"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#locatedIn"/>
+        <NamedIndividual IRI="#tiago"/>
+        <NamedIndividual IRI="#main_room"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#locatedIn"/>
+        <NamedIndividual IRI="#wall_east"/>
+        <NamedIndividual IRI="#main_room"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#surrounds"/>
+        <NamedIndividual IRI="#wall_east"/>
+        <NamedIndividual IRI="#main_room"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#locatedIn"/>
+        <NamedIndividual IRI="#wall_north"/>
+        <NamedIndividual IRI="#main_room"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#surrounds"/>
+        <NamedIndividual IRI="#wall_north"/>
+        <NamedIndividual IRI="#main_room"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#locatedIn"/>
+        <NamedIndividual IRI="#wall_south"/>
+        <NamedIndividual IRI="#main_room"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#surrounds"/>
+        <NamedIndividual IRI="#wall_south"/>
+        <NamedIndividual IRI="#main_room"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#locatedIn"/>
+        <NamedIndividual IRI="#wall_west"/>
+        <NamedIndividual IRI="#main_room"/>
+    </ObjectPropertyAssertion>
+    <ObjectPropertyAssertion>
+        <ObjectProperty IRI="#surrounds"/>
+        <NamedIndividual IRI="#wall_west"/>
+        <NamedIndividual IRI="#main_room"/>
+    </ObjectPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#hasModelName"/>
+        <NamedIndividual IRI="#beer"/>
+        <Literal>beer</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#isGraspable"/>
+        <NamedIndividual IRI="#beer"/>
+        <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#boolean">true</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#hasColor"/>
+        <NamedIndividual IRI="#book_1"/>
+        <Literal>red</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#hasModelName"/>
+        <NamedIndividual IRI="#book_1"/>
+        <Literal>book_1</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#isGraspable"/>
+        <NamedIndividual IRI="#book_1"/>
+        <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#boolean">true</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#hasColor"/>
+        <NamedIndividual IRI="#book_2"/>
+        <Literal>blue</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#hasModelName"/>
+        <NamedIndividual IRI="#book_2"/>
+        <Literal>book_2</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#isGraspable"/>
+        <NamedIndividual IRI="#book_2"/>
+        <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#boolean">true</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#hasModelName"/>
+        <NamedIndividual IRI="#bookshelf"/>
+        <Literal>bookshelf</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#isGraspable"/>
+        <NamedIndividual IRI="#bookshelf"/>
+        <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#boolean">false</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#hasColor"/>
+        <NamedIndividual IRI="#bowl"/>
+        <Literal>white</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#hasModelName"/>
+        <NamedIndividual IRI="#bowl"/>
+        <Literal>bowl</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#isGraspable"/>
+        <NamedIndividual IRI="#bowl"/>
+        <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#boolean">true</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#hasModelName"/>
+        <NamedIndividual IRI="#cafe_table"/>
+        <Literal>cafe_table</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#isGraspable"/>
+        <NamedIndividual IRI="#cafe_table"/>
+        <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#boolean">false</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#hasColor"/>
+        <NamedIndividual IRI="#coke_can"/>
+        <Literal>red</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#hasModelName"/>
+        <NamedIndividual IRI="#coke_can"/>
+        <Literal>coke_can</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#isGraspable"/>
+        <NamedIndividual IRI="#coke_can"/>
+        <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#boolean">true</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#hasModelName"/>
+        <NamedIndividual IRI="#first_2015_trash_can"/>
+        <Literal>first_2015_trash_can</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#isGraspable"/>
+        <NamedIndividual IRI="#first_2015_trash_can"/>
+        <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#boolean">false</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#hasModelName"/>
+        <NamedIndividual IRI="#painting"/>
+        <Literal>painting</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#isGraspable"/>
+        <NamedIndividual IRI="#painting"/>
+        <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#boolean">false</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#hasModelName"/>
+        <NamedIndividual IRI="#table"/>
+        <Literal>table</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#isGraspable"/>
+        <NamedIndividual IRI="#table"/>
+        <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#boolean">false</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#hasModelName"/>
+        <NamedIndividual IRI="#tiago"/>
+        <Literal>tiago</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#hasModelName"/>
+        <NamedIndividual IRI="#wall_east"/>
+        <Literal>wall_east</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#isGraspable"/>
+        <NamedIndividual IRI="#wall_east"/>
+        <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#boolean">false</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#hasModelName"/>
+        <NamedIndividual IRI="#wall_north"/>
+        <Literal>wall_north</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#isGraspable"/>
+        <NamedIndividual IRI="#wall_north"/>
+        <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#boolean">false</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#hasModelName"/>
+        <NamedIndividual IRI="#wall_south"/>
+        <Literal>wall_south</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#isGraspable"/>
+        <NamedIndividual IRI="#wall_south"/>
+        <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#boolean">false</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#hasModelName"/>
+        <NamedIndividual IRI="#wall_west"/>
+        <Literal>wall_west</Literal>
+    </DataPropertyAssertion>
+    <DataPropertyAssertion>
+        <DataProperty IRI="#isGraspable"/>
+        <NamedIndividual IRI="#wall_west"/>
+        <Literal datatypeIRI="http://www.w3.org/2001/XMLSchema#boolean">false</Literal>
+    </DataPropertyAssertion>
+    <SubObjectPropertyOf>
+        <ObjectProperty IRI="#hasBoundaryWall"/>
+        <ObjectProperty IRI="#spatialRelation"/>
+    </SubObjectPropertyOf>
+    <SubObjectPropertyOf>
+        <ObjectProperty IRI="#inShelfOf"/>
+        <ObjectProperty IRI="#spatialRelation"/>
+    </SubObjectPropertyOf>
+    <SubObjectPropertyOf>
+        <ObjectProperty IRI="#leftOf"/>
+        <ObjectProperty IRI="#spatialRelation"/>
+    </SubObjectPropertyOf>
+    <SubObjectPropertyOf>
+        <ObjectProperty IRI="#locatedIn"/>
+        <ObjectProperty IRI="#spatialRelation"/>
+    </SubObjectPropertyOf>
+    <SubObjectPropertyOf>
+        <ObjectProperty IRI="#mountedOn"/>
+        <ObjectProperty IRI="#spatialRelation"/>
+    </SubObjectPropertyOf>
+    <SubObjectPropertyOf>
+        <ObjectProperty IRI="#on"/>
+        <ObjectProperty IRI="#spatialRelation"/>
+    </SubObjectPropertyOf>
+    <SubObjectPropertyOf>
+        <ObjectProperty IRI="#rightOf"/>
+        <ObjectProperty IRI="#spatialRelation"/>
+    </SubObjectPropertyOf>
+    <SubObjectPropertyOf>
+        <ObjectProperty IRI="#surrounds"/>
+        <ObjectProperty IRI="#spatialRelation"/>
+    </SubObjectPropertyOf>
+    <InverseObjectProperties>
+        <ObjectProperty IRI="#hasBoundaryWall"/>
+        <ObjectProperty IRI="#surrounds"/>
+    </InverseObjectProperties>
+    <InverseObjectProperties>
+        <ObjectProperty IRI="#leftOf"/>
+        <ObjectProperty IRI="#rightOf"/>
+    </InverseObjectProperties>
+    <ObjectPropertyDomain>
+        <ObjectProperty IRI="#hasBoundaryWall"/>
+        <Class IRI="#Room"/>
+    </ObjectPropertyDomain>
+    <ObjectPropertyDomain>
+        <ObjectProperty IRI="#inShelfOf"/>
+        <Class IRI="#MovableObject"/>
+    </ObjectPropertyDomain>
+    <ObjectPropertyDomain>
+        <ObjectProperty IRI="#leftOf"/>
+        <Class IRI="#PhysicalObject"/>
+    </ObjectPropertyDomain>
+    <ObjectPropertyDomain>
+        <ObjectProperty IRI="#locatedIn"/>
+        <Class IRI="#EnvironmentEntity"/>
+    </ObjectPropertyDomain>
+    <ObjectPropertyDomain>
+        <ObjectProperty IRI="#mountedOn"/>
+        <Class IRI="#WallDecoration"/>
+    </ObjectPropertyDomain>
+    <ObjectPropertyDomain>
+        <ObjectProperty IRI="#on"/>
+        <Class IRI="#PhysicalObject"/>
+    </ObjectPropertyDomain>
+    <ObjectPropertyDomain>
+        <ObjectProperty IRI="#rightOf"/>
+        <Class IRI="#PhysicalObject"/>
+    </ObjectPropertyDomain>
+    <ObjectPropertyDomain>
+        <ObjectProperty IRI="#spatialRelation"/>
+        <Class IRI="#EnvironmentEntity"/>
+    </ObjectPropertyDomain>
+    <ObjectPropertyDomain>
+        <ObjectProperty IRI="#surrounds"/>
+        <Class IRI="#Walls"/>
+    </ObjectPropertyDomain>
+    <ObjectPropertyRange>
+        <ObjectProperty IRI="#hasBoundaryWall"/>
+        <Class IRI="#Walls"/>
+    </ObjectPropertyRange>
+    <ObjectPropertyRange>
+        <ObjectProperty IRI="#inShelfOf"/>
+        <Class IRI="#Bookshelf"/>
+    </ObjectPropertyRange>
+    <ObjectPropertyRange>
+        <ObjectProperty IRI="#leftOf"/>
+        <Class IRI="#PhysicalObject"/>
+    </ObjectPropertyRange>
+    <ObjectPropertyRange>
+        <ObjectProperty IRI="#locatedIn"/>
+        <Class IRI="#SpatialRegion"/>
+    </ObjectPropertyRange>
+    <ObjectPropertyRange>
+        <ObjectProperty IRI="#mountedOn"/>
+        <Class IRI="#Walls"/>
+    </ObjectPropertyRange>
+    <ObjectPropertyRange>
+        <ObjectProperty IRI="#on"/>
+        <Class IRI="#PhysicalObject"/>
+    </ObjectPropertyRange>
+    <ObjectPropertyRange>
+        <ObjectProperty IRI="#rightOf"/>
+        <Class IRI="#PhysicalObject"/>
+    </ObjectPropertyRange>
+    <ObjectPropertyRange>
+        <ObjectProperty IRI="#spatialRelation"/>
+        <Class IRI="#EnvironmentEntity"/>
+    </ObjectPropertyRange>
+    <ObjectPropertyRange>
+        <ObjectProperty IRI="#surrounds"/>
+        <Class IRI="#Room"/>
+    </ObjectPropertyRange>
+    <DataPropertyDomain>
+        <DataProperty IRI="#hasColor"/>
+        <Class IRI="#PhysicalObject"/>
+    </DataPropertyDomain>
+    <DataPropertyDomain>
+        <DataProperty IRI="#hasModelName"/>
+        <Class IRI="#EnvironmentEntity"/>
+    </DataPropertyDomain>
+    <DataPropertyDomain>
+        <DataProperty IRI="#isGraspable"/>
+        <Class IRI="#PhysicalObject"/>
+    </DataPropertyDomain>
+    <DataPropertyRange>
+        <DataProperty IRI="#hasColor"/>
+        <Datatype abbreviatedIRI="xsd:string"/>
+    </DataPropertyRange>
+    <DataPropertyRange>
+        <DataProperty IRI="#hasModelName"/>
+        <Datatype abbreviatedIRI="xsd:string"/>
+    </DataPropertyRange>
+    <DataPropertyRange>
+        <DataProperty IRI="#isGraspable"/>
+        <Datatype abbreviatedIRI="xsd:boolean"/>
+    </DataPropertyRange>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#Agent</IRI>
+        <Literal xml:lang="en">Agent</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#BeverageContainer</IRI>
+        <Literal xml:lang="en">BeverageContainer</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:comment"/>
+        <IRI>#Book</IRI>
+        <Literal xml:lang="en">A physical book stored in the bookshelf.</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#Book</IRI>
+        <Literal xml:lang="en">Book</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#Bookshelf</IRI>
+        <Literal xml:lang="en">Bookshelf</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#Container</IRI>
+        <Literal xml:lang="en">Container</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#Dishware</IRI>
+        <Literal xml:lang="en">Dishware</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:comment"/>
+        <IRI>#EnvironmentEntity</IRI>
+        <Literal xml:lang="en">Top-level class for all entities in the robot&apos;s simulation environment.</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#EnvironmentEntity</IRI>
+        <Literal xml:lang="en">EnvironmentEntity</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#Furniture</IRI>
+        <Literal xml:lang="en">Furniture</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:comment"/>
+        <IRI>#MovableObject</IRI>
+        <Literal xml:lang="en">Small manipulable objects that can be picked up or relocated by a robot.</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#MovableObject</IRI>
+        <Literal xml:lang="en">MovableObject</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:comment"/>
+        <IRI>#Painting</IRI>
+        <Literal xml:lang="en">A framed painting mounted on one of the room walls.</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#Painting</IRI>
+        <Literal xml:lang="en">Painting</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#PhysicalObject</IRI>
+        <Literal xml:lang="en">PhysicalObject</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#ReadableObject</IRI>
+        <Literal xml:lang="en">ReadableObject</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#Robot</IRI>
+        <Literal xml:lang="en">Robot</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#Room</IRI>
+        <Literal xml:lang="en">Room</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#SpatialRegion</IRI>
+        <Literal xml:lang="en">SpatialRegion</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:comment"/>
+        <IRI>#StationaryObject</IRI>
+        <Literal xml:lang="en">Fixed or heavy objects that the robot navigates around rather than grasps.</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#StationaryObject</IRI>
+        <Literal xml:lang="en">StationaryObject</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#Table</IRI>
+        <Literal xml:lang="en">Table</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#TrashCan</IRI>
+        <Literal xml:lang="en">TrashCan</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#WallDecoration</IRI>
+        <Literal xml:lang="en">WallDecoration</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:comment"/>
+        <IRI>#Walls</IRI>
+        <Literal xml:lang="en">Stationary structural wall segments surrounding the robot environment to form a room.</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#Walls</IRI>
+        <Literal xml:lang="en">Walls</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#beer</IRI>
+        <Literal xml:lang="en">beer</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#book_1</IRI>
+        <Literal xml:lang="en">book_1</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#book_2</IRI>
+        <Literal xml:lang="en">book_2</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#bookshelf</IRI>
+        <Literal xml:lang="en">bookshelf</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#bowl</IRI>
+        <Literal xml:lang="en">bowl</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#cafe_table</IRI>
+        <Literal xml:lang="en">cafe_table</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#coke_can</IRI>
+        <Literal xml:lang="en">coke_can</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#first_2015_trash_can</IRI>
+        <Literal xml:lang="en">first_2015_trash_can</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#hasBoundaryWall</IRI>
+        <Literal xml:lang="en">hasBoundaryWall</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#hasColor</IRI>
+        <Literal xml:lang="en">hasColor</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#hasModelName</IRI>
+        <Literal xml:lang="en">hasModelName</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:comment"/>
+        <IRI>#inShelfOf</IRI>
+        <Literal xml:lang="en">Relates a movable object (such as a book) placed on a shelf inside a bookshelf.</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#inShelfOf</IRI>
+        <Literal xml:lang="en">inShelfOf</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#isGraspable</IRI>
+        <Literal xml:lang="en">isGraspable</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#leftOf</IRI>
+        <Literal xml:lang="en">leftOf</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:comment"/>
+        <IRI>#locatedIn</IRI>
+        <Literal xml:lang="en">Relates an entity or agent to the spatial region (room) containing it.</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#locatedIn</IRI>
+        <Literal xml:lang="en">locatedIn</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#main_room</IRI>
+        <Literal xml:lang="en">main_room</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:comment"/>
+        <IRI>#mountedOn</IRI>
+        <Literal xml:lang="en">Relates a wall decoration (such as a painting) hung or mounted on a wall.</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#mountedOn</IRI>
+        <Literal xml:lang="en">mountedOn</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:comment"/>
+        <IRI>#on</IRI>
+        <Literal xml:lang="en">Relates an object resting on top of another physical object.</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#on</IRI>
+        <Literal xml:lang="en">on</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#painting</IRI>
+        <Literal xml:lang="en">painting</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#rightOf</IRI>
+        <Literal xml:lang="en">rightOf</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#spatialRelation</IRI>
+        <Literal xml:lang="en">spatialRelation</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:comment"/>
+        <IRI>#surrounds</IRI>
+        <Literal xml:lang="en">Relates a wall segment to the room area it encloses.</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#surrounds</IRI>
+        <Literal xml:lang="en">surrounds</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#table</IRI>
+        <Literal xml:lang="en">table</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#tiago</IRI>
+        <Literal xml:lang="en">tiago</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#wall_east</IRI>
+        <Literal xml:lang="en">wall_east</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#wall_north</IRI>
+        <Literal xml:lang="en">wall_north</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#wall_south</IRI>
+        <Literal xml:lang="en">wall_south</Literal>
+    </AnnotationAssertion>
+    <AnnotationAssertion>
+        <AnnotationProperty abbreviatedIRI="rdfs:label"/>
+        <IRI>#wall_west</IRI>
+        <Literal xml:lang="en">wall_west</Literal>
+    </AnnotationAssertion>
+</Ontology>
 
 
-    <!--
-    ///////////////////////////////////////////////////////////////////////////////////////
-    //
-    // Object Properties (Relations)
-    //
-    ///////////////////////////////////////////////////////////////////////////////////////
-     -->
 
-    <!-- http://www.chalmers.se/ssy236/robot_environment#spatialRelation -->
-    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#spatialRelation">
-        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#EnvironmentEntity"/>
-        <rdfs:range rdf:resource="http://www.chalmers.se/ssy236/robot_environment#EnvironmentEntity"/>
-        <rdfs:label xml:lang="en">spatialRelation</rdfs:label>
-    </owl:ObjectProperty>
+<!-- Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi -->
 
-    <!-- http://www.chalmers.se/ssy236/robot_environment#on -->
-    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#on">
-        <rdfs:subPropertyOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#spatialRelation"/>
-        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject"/>
-        <rdfs:range rdf:resource="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject"/>
-        <rdfs:label xml:lang="en">on</rdfs:label>
-        <rdfs:comment xml:lang="en">Relates an object resting on top of another physical object.</rdfs:comment>
-    </owl:ObjectProperty>
-
-    <!-- http://www.chalmers.se/ssy236/robot_environment#inShelfOf -->
-    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#inShelfOf">
-        <rdfs:subPropertyOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#spatialRelation"/>
-        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#MovableObject"/>
-        <rdfs:range rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Bookshelf"/>
-        <rdfs:label xml:lang="en">inShelfOf</rdfs:label>
-        <rdfs:comment xml:lang="en">Relates a movable object (such as a book) placed on a shelf inside a bookshelf.</rdfs:comment>
-    </owl:ObjectProperty>
-
-    <!-- http://www.chalmers.se/ssy236/robot_environment#mountedOn -->
-    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#mountedOn">
-        <rdfs:subPropertyOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#spatialRelation"/>
-        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#WallDecoration"/>
-        <rdfs:range rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Walls"/>
-        <rdfs:label xml:lang="en">mountedOn</rdfs:label>
-        <rdfs:comment xml:lang="en">Relates a wall decoration (such as a painting) hung or mounted on a wall.</rdfs:comment>
-    </owl:ObjectProperty>
-
-    <!-- http://www.chalmers.se/ssy236/robot_environment#leftOf -->
-    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#leftOf">
-        <rdfs:subPropertyOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#spatialRelation"/>
-        <owl:inverseOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#rightOf"/>
-        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject"/>
-        <rdfs:range rdf:resource="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject"/>
-        <rdfs:label xml:lang="en">leftOf</rdfs:label>
-    </owl:ObjectProperty>
-
-    <!-- http://www.chalmers.se/ssy236/robot_environment#rightOf -->
-    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#rightOf">
-        <rdfs:subPropertyOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#spatialRelation"/>
-        <owl:inverseOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#leftOf"/>
-        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject"/>
-        <rdfs:range rdf:resource="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject"/>
-        <rdfs:label xml:lang="en">rightOf</rdfs:label>
-    </owl:ObjectProperty>
-
-    <!-- http://www.chalmers.se/ssy236/robot_environment#surrounds -->
-    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#surrounds">
-        <rdfs:subPropertyOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#spatialRelation"/>
-        <owl:inverseOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#hasBoundaryWall"/>
-        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Walls"/>
-        <rdfs:range rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Room"/>
-        <rdfs:label xml:lang="en">surrounds</rdfs:label>
-        <rdfs:comment xml:lang="en">Relates a wall segment to the room area it encloses.</rdfs:comment>
-    </owl:ObjectProperty>
-
-    <!-- http://www.chalmers.se/ssy236/robot_environment#hasBoundaryWall -->
-    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#hasBoundaryWall">
-        <rdfs:subPropertyOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#spatialRelation"/>
-        <owl:inverseOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#surrounds"/>
-        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Room"/>
-        <rdfs:range rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Walls"/>
-        <rdfs:label xml:lang="en">hasBoundaryWall</rdfs:label>
-    </owl:ObjectProperty>
-
-    <!-- http://www.chalmers.se/ssy236/robot_environment#locatedIn -->
-    <owl:ObjectProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#locatedIn">
-        <rdfs:subPropertyOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#spatialRelation"/>
-        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#EnvironmentEntity"/>
-        <rdfs:range rdf:resource="http://www.chalmers.se/ssy236/robot_environment#SpatialRegion"/>
-        <rdfs:label xml:lang="en">locatedIn</rdfs:label>
-        <rdfs:comment xml:lang="en">Relates an entity or agent to the spatial region (room) containing it.</rdfs:comment>
-    </owl:ObjectProperty>
-
-
-    <!--
-    ///////////////////////////////////////////////////////////////////////////////////////
-    //
-    // Data Properties
-    //
-    ///////////////////////////////////////////////////////////////////////////////////////
-     -->
-
-    <!-- http://www.chalmers.se/ssy236/robot_environment#hasModelName -->
-    <owl:DatatypeProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#hasModelName">
-        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#EnvironmentEntity"/>
-        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
-        <rdfs:label xml:lang="en">hasModelName</rdfs:label>
-    </owl:DatatypeProperty>
-
-    <!-- http://www.chalmers.se/ssy236/robot_environment#hasColor -->
-    <owl:DatatypeProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#hasColor">
-        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject"/>
-        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
-        <rdfs:label xml:lang="en">hasColor</rdfs:label>
-    </owl:DatatypeProperty>
-
-    <!-- http://www.chalmers.se/ssy236/robot_environment#isGraspable -->
-    <owl:DatatypeProperty rdf:about="http://www.chalmers.se/ssy236/robot_environment#isGraspable">
-        <rdfs:domain rdf:resource="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject"/>
-        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
-        <rdfs:label xml:lang="en">isGraspable</rdfs:label>
-    </owl:DatatypeProperty>
-
-
-    <!--
-    ///////////////////////////////////////////////////////////////////////////////////////
-    //
-    // Classes (4+ hierarchy levels, 10+ leaf subclasses)
-    //
-    // Level 1: EnvironmentEntity
-    // Level 2: Agent, SpatialRegion, PhysicalObject
-    // Level 3: Robot, Room, StationaryObject, MovableObject
-    // Level 4: Walls, Furniture, WallDecoration, Container, ReadableObject
-    // Level 5: Table, Bookshelf, TrashCan, Painting, BeverageContainer, Dishware, Book
-    //
-    ///////////////////////////////////////////////////////////////////////////////////////
-     -->
-
-    <!-- Level 1: EnvironmentEntity -->
-    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#EnvironmentEntity">
-        <rdfs:label xml:lang="en">EnvironmentEntity</rdfs:label>
-        <rdfs:comment xml:lang="en">Top-level class for all entities in the robot's simulation environment.</rdfs:comment>
-    </owl:Class>
-
-    <!-- Level 2: Agent -->
-    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#Agent">
-        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#EnvironmentEntity"/>
-        <rdfs:label xml:lang="en">Agent</rdfs:label>
-    </owl:Class>
-
-    <!-- Level 3: Robot -->
-    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#Robot">
-        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Agent"/>
-        <rdfs:label xml:lang="en">Robot</rdfs:label>
-    </owl:Class>
-
-    <!-- Level 2: SpatialRegion -->
-    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#SpatialRegion">
-        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#EnvironmentEntity"/>
-        <rdfs:label xml:lang="en">SpatialRegion</rdfs:label>
-    </owl:Class>
-
-    <!-- Level 3: Room -->
-    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#Room">
-        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#SpatialRegion"/>
-        <rdfs:label xml:lang="en">Room</rdfs:label>
-    </owl:Class>
-
-    <!-- Level 2: PhysicalObject -->
-    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject">
-        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#EnvironmentEntity"/>
-        <rdfs:label xml:lang="en">PhysicalObject</rdfs:label>
-    </owl:Class>
-
-    <!-- Level 3: StationaryObject -->
-    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#StationaryObject">
-        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject"/>
-        <owl:disjointWith rdf:resource="http://www.chalmers.se/ssy236/robot_environment#MovableObject"/>
-        <rdfs:label xml:lang="en">StationaryObject</rdfs:label>
-        <rdfs:comment xml:lang="en">Fixed or heavy objects that the robot navigates around rather than grasps.</rdfs:comment>
-    </owl:Class>
-
-    <!-- Level 4: Walls (stationary object class enclosing the room) -->
-    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#Walls">
-        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#StationaryObject"/>
-        <rdfs:label xml:lang="en">Walls</rdfs:label>
-        <rdfs:comment xml:lang="en">Stationary structural wall segments surrounding the robot environment to form a room.</rdfs:comment>
-    </owl:Class>
-
-    <!-- Level 4: Furniture -->
-    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#Furniture">
-        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#StationaryObject"/>
-        <rdfs:label xml:lang="en">Furniture</rdfs:label>
-    </owl:Class>
-
-    <!-- Level 5: Table -->
-    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#Table">
-        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Furniture"/>
-        <rdfs:label xml:lang="en">Table</rdfs:label>
-    </owl:Class>
-
-    <!-- Level 5: Bookshelf -->
-    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#Bookshelf">
-        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Furniture"/>
-        <rdfs:label xml:lang="en">Bookshelf</rdfs:label>
-    </owl:Class>
-
-    <!-- Level 5: TrashCan -->
-    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#TrashCan">
-        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Furniture"/>
-        <rdfs:label xml:lang="en">TrashCan</rdfs:label>
-    </owl:Class>
-
-    <!-- Level 4: WallDecoration -->
-    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#WallDecoration">
-        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#StationaryObject"/>
-        <rdfs:label xml:lang="en">WallDecoration</rdfs:label>
-    </owl:Class>
-
-    <!-- Level 5: Painting -->
-    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#Painting">
-        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#WallDecoration"/>
-        <rdfs:label xml:lang="en">Painting</rdfs:label>
-        <rdfs:comment xml:lang="en">A framed painting mounted on one of the room walls.</rdfs:comment>
-    </owl:Class>
-
-    <!-- Level 3: MovableObject -->
-    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#MovableObject">
-        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject"/>
-        <rdfs:label xml:lang="en">MovableObject</rdfs:label>
-        <rdfs:comment xml:lang="en">Small manipulable objects that can be picked up or relocated by a robot.</rdfs:comment>
-    </owl:Class>
-
-    <!-- Level 4: Container -->
-    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#Container">
-        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#MovableObject"/>
-        <rdfs:label xml:lang="en">Container</rdfs:label>
-    </owl:Class>
-
-    <!-- Level 5: BeverageContainer -->
-    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#BeverageContainer">
-        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Container"/>
-        <rdfs:label xml:lang="en">BeverageContainer</rdfs:label>
-    </owl:Class>
-
-    <!-- Level 5: Dishware -->
-    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#Dishware">
-        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Container"/>
-        <rdfs:label xml:lang="en">Dishware</rdfs:label>
-    </owl:Class>
-
-    <!-- Level 4: ReadableObject -->
-    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#ReadableObject">
-        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#MovableObject"/>
-        <rdfs:label xml:lang="en">ReadableObject</rdfs:label>
-    </owl:Class>
-
-    <!-- Level 5: Book -->
-    <owl:Class rdf:about="http://www.chalmers.se/ssy236/robot_environment#Book">
-        <rdfs:subClassOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#ReadableObject"/>
-        <rdfs:label xml:lang="en">Book</rdfs:label>
-        <rdfs:comment xml:lang="en">A physical book stored in the bookshelf.</rdfs:comment>
-    </owl:Class>
-
-
-    <!--
-    ///////////////////////////////////////////////////////////////////////////////////////
-    //
-    // Individuals (matching Gazebo model names in custom_world.world)
-    //
-    ///////////////////////////////////////////////////////////////////////////////////////
-     -->
-
-    <!-- Room -->
-    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#main_room">
-        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Room"/>
-        <hasBoundaryWall rdf:resource="http://www.chalmers.se/ssy236/robot_environment#wall_north"/>
-        <hasBoundaryWall rdf:resource="http://www.chalmers.se/ssy236/robot_environment#wall_south"/>
-        <hasBoundaryWall rdf:resource="http://www.chalmers.se/ssy236/robot_environment#wall_east"/>
-        <hasBoundaryWall rdf:resource="http://www.chalmers.se/ssy236/robot_environment#wall_west"/>
-        <rdfs:label xml:lang="en">main_room</rdfs:label>
-    </owl:NamedIndividual>
-
-    <!-- Robot -->
-    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#tiago">
-        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Robot"/>
-        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
-        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">tiago</hasModelName>
-        <rdfs:label xml:lang="en">tiago</rdfs:label>
-    </owl:NamedIndividual>
-
-    <!-- Walls -->
-    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#wall_north">
-        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Walls"/>
-        <surrounds rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
-        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
-        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">wall_north</hasModelName>
-        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isGraspable>
-        <rdfs:label xml:lang="en">wall_north</rdfs:label>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#wall_south">
-        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Walls"/>
-        <surrounds rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
-        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
-        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">wall_south</hasModelName>
-        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isGraspable>
-        <rdfs:label xml:lang="en">wall_south</rdfs:label>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#wall_west">
-        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Walls"/>
-        <surrounds rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
-        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
-        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">wall_west</hasModelName>
-        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isGraspable>
-        <rdfs:label xml:lang="en">wall_west</rdfs:label>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#wall_east">
-        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Walls"/>
-        <surrounds rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
-        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
-        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">wall_east</hasModelName>
-        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isGraspable>
-        <rdfs:label xml:lang="en">wall_east</rdfs:label>
-    </owl:NamedIndividual>
-
-    <!-- Wall Decoration: Painting -->
-    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#painting">
-        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Painting"/>
-        <mountedOn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#wall_west"/>
-        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
-        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">painting</hasModelName>
-        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isGraspable>
-        <rdfs:label xml:lang="en">painting</rdfs:label>
-    </owl:NamedIndividual>
-
-    <!-- Furniture -->
-    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#cafe_table">
-        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Table"/>
-        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
-        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">cafe_table</hasModelName>
-        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isGraspable>
-        <rdfs:label xml:lang="en">cafe_table</rdfs:label>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#table">
-        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Table"/>
-        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
-        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">table</hasModelName>
-        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isGraspable>
-        <rdfs:label xml:lang="en">table</rdfs:label>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#bookshelf">
-        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Bookshelf"/>
-        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
-        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bookshelf</hasModelName>
-        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isGraspable>
-        <rdfs:label xml:lang="en">bookshelf</rdfs:label>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#first_2015_trash_can">
-        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#TrashCan"/>
-        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
-        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">first_2015_trash_can</hasModelName>
-        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isGraspable>
-        <rdfs:label xml:lang="en">first_2015_trash_can</rdfs:label>
-    </owl:NamedIndividual>
-
-    <!-- Movable Objects: Containers -->
-    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#bowl">
-        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Dishware"/>
-        <on rdf:resource="http://www.chalmers.se/ssy236/robot_environment#cafe_table"/>
-        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
-        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bowl</hasModelName>
-        <hasColor rdf:datatype="http://www.w3.org/2001/XMLSchema#string">white</hasColor>
-        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isGraspable>
-        <rdfs:label xml:lang="en">bowl</rdfs:label>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#beer">
-        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#BeverageContainer"/>
-        <on rdf:resource="http://www.chalmers.se/ssy236/robot_environment#table"/>
-        <rightOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#coke_can"/>
-        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
-        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">beer</hasModelName>
-        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isGraspable>
-        <rdfs:label xml:lang="en">beer</rdfs:label>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#coke_can">
-        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#BeverageContainer"/>
-        <on rdf:resource="http://www.chalmers.se/ssy236/robot_environment#table"/>
-        <leftOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#beer"/>
-        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
-        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">coke_can</hasModelName>
-        <hasColor rdf:datatype="http://www.w3.org/2001/XMLSchema#string">red</hasColor>
-        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isGraspable>
-        <rdfs:label xml:lang="en">coke_can</rdfs:label>
-    </owl:NamedIndividual>
-
-    <!-- Movable Objects: Books in the Bookshelf -->
-    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#book_1">
-        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Book"/>
-        <inShelfOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#bookshelf"/>
-        <leftOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#book_2"/>
-        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
-        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">book_1</hasModelName>
-        <hasColor rdf:datatype="http://www.w3.org/2001/XMLSchema#string">red</hasColor>
-        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isGraspable>
-        <rdfs:label xml:lang="en">book_1</rdfs:label>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.chalmers.se/ssy236/robot_environment#book_2">
-        <rdf:type rdf:resource="http://www.chalmers.se/ssy236/robot_environment#Book"/>
-        <inShelfOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#bookshelf"/>
-        <rightOf rdf:resource="http://www.chalmers.se/ssy236/robot_environment#book_1"/>
-        <locatedIn rdf:resource="http://www.chalmers.se/ssy236/robot_environment#main_room"/>
-        <hasModelName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">book_2</hasModelName>
-        <hasColor rdf:datatype="http://www.w3.org/2001/XMLSchema#string">blue</hasColor>
-        <isGraspable rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isGraspable>
-        <rdfs:label xml:lang="en">book_2</rdfs:label>
-    </owl:NamedIndividual>
-
-
-    <!--
-    ///////////////////////////////////////////////////////////////////////////////////////
-    //
-    // General Disjointness Axioms
-    //
-    ///////////////////////////////////////////////////////////////////////////////////////
-     -->
-
-    <rdf:Description>
-        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDisjointClasses"/>
-        <owl:members rdf:parseType="Collection">
-            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#Agent"/>
-            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#PhysicalObject"/>
-            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#SpatialRegion"/>
-        </owl:members>
-    </rdf:Description>
-
-    <rdf:Description>
-        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDisjointClasses"/>
-        <owl:members rdf:parseType="Collection">
-            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#Furniture"/>
-            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#WallDecoration"/>
-            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#Walls"/>
-        </owl:members>
-    </rdf:Description>
-
-    <rdf:Description>
-        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDisjointClasses"/>
-        <owl:members rdf:parseType="Collection">
-            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#Bookshelf"/>
-            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#Table"/>
-            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#TrashCan"/>
-        </owl:members>
-    </rdf:Description>
-
-    <rdf:Description>
-        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDisjointClasses"/>
-        <owl:members rdf:parseType="Collection">
-            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#Container"/>
-            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#ReadableObject"/>
-        </owl:members>
-    </rdf:Description>
-
-    <rdf:Description>
-        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDisjointClasses"/>
-        <owl:members rdf:parseType="Collection">
-            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#BeverageContainer"/>
-            <rdf:Description rdf:about="http://www.chalmers.se/ssy236/robot_environment#Dishware"/>
-        </owl:members>
-    </rdf:Description>
-</rdf:RDF>
