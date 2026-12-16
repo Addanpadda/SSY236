@@ -11,6 +11,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         ros-humble-gazebo-msgs \
         ros-humble-tf2-tools \
         python3-colcon-common-extensions \
+        ros-humble-behaviortree-cpp \
+        ros-humble-vision-msgs \
+        python3-pymongo \
+        python3-termcolor \
         python3-sklearn \
         mesa-utils \
     && rm -rf /var/lib/apt/lists/*
