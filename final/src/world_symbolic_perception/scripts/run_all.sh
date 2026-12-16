@@ -11,7 +11,8 @@
 #
 # Ctrl+C stops everything this script started.
 # The detected table colour is published on /table_detection/image (e.g. ros2 run rqt_image_view rqt_image_view).
-# GoToTable also starts the table learning node (T02); its online evaluation is written to ~/.ros/table_learning.
+# GoToTable also starts the table learning node (T02); its online evaluation (confusion matrices etc.) is
+# written to world_symbolic_perception/results/table_learning/ in the repo, replacing the previous run's.
 
 set -uo pipefail
 
@@ -21,6 +22,8 @@ WS="${WS:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
 PKG=world_symbolic_perception
 KB_TEST_DIR="$WS/ssy236-dependencies/kb_interface/test"
 LOG_DIR="$WS/log/${PKG}_run/$(date +%Y%m%d_%H%M%S)"
+# The learning node's results go into the package source (not install/), so they can be committed
+RESULTS_DIR="$(cd "$SCRIPT_DIR/.." && pwd)/results/table_learning"
 
 BUILD=""
 TREE=GoToTable
@@ -29,7 +32,7 @@ while [[ $# -gt 0 ]]; do
         --build) BUILD="selected" ;;
         --build-all) BUILD="all" ;;
         --tree) TREE="${2:-}"; shift ;;
-        -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
         *) echo "Unknown argument: $1" >&2; exit 1 ;;
     esac
     shift
@@ -140,7 +143,7 @@ fi
 
 # --- 3. Table learning node (T02: learns to recognise the table online; GoToTable steers with it) ---
 if [[ "$TREE" == "GoToTable" ]]; then
-    start table_learning ros2 launch "$PKG" table_learning.launch.py
+    start table_learning ros2 launch "$PKG" table_learning.launch.py output_dir:="$RESULTS_DIR"
     LEARN_PID="${PIDS[-1]}"
     say "Waiting for the table learning node..."
     for _ in $(seq 60); do
@@ -160,6 +163,6 @@ start "tree_$TREE" ros2 action send_goal /behaviour_tree_server \
 
 say "Stack is up. Logs: $LOG_DIR   (e.g. tail -f $LOG_DIR/tree_executor.log)"
 say "Table detection image: ros2 run rqt_image_view rqt_image_view /table_detection/image"
-[[ "$TREE" == "GoToTable" ]] && say "Learning node: /table_learning/image, /table_learning/metrics; results in ~/.ros/table_learning"
+[[ "$TREE" == "GoToTable" ]] && say "Learning node: /table_learning/image, /table_learning/metrics; results in $RESULTS_DIR"
 say "Press Ctrl+C to stop everything."
 while true; do sleep 3600; done

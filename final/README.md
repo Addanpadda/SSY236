@@ -190,7 +190,7 @@ The `GoToTable` tree drives TIAGo to the light-wood cafe table. To do that the r
 The node scores itself **test-then-train** (prequential evaluation, the usual method for online learning). Every labelled frame is first classified by the current tree, which has never seen that frame, and only then added to the training data. It keeps running confusion matrices for the learned tree and, on the same pixels, for the hand-tuned colour range (the baseline), plus accuracy, precision, recall and F1. The results are:
 
 - published as JSON on `/table_learning/metrics` after every labelled frame
-- written to `~/.ros/table_learning/` (launch argument `output_dir`) after every retraining and on shutdown: `online_metrics.md`, `confusion_matrices.png`, `learning_curve.png` (F1 over the last 5 frames vs. frame number), `tree.txt` (the current tree), `online_metrics.json` (per-frame counts) and `dataset.npz` (the sample store)
+- written to [`src/world_symbolic_perception/results/table_learning/`](src/world_symbolic_perception/results/table_learning/) in this repo when started by `run_all.sh` (launch argument `output_dir`; default `~/.ros/table_learning/`) after every retraining and on shutdown. Each run replaces the previous run's files: `online_metrics.md`, `confusion_matrices.png`, `learning_curve.png` (F1 over the last 5 frames vs. frame number), `tree.txt` (the current tree), `online_metrics.json` (per-frame counts) and `dataset.npz` (the sample store)
 
 Because the table covers only a few percent of the image, accuracy is always close to 1. Look at precision, recall and F1, which ignore the huge "true other" cell.
 
@@ -199,7 +199,9 @@ Because the table covers only a few percent of the image, accuracy is always clo
 The learning node is started together with `GoToTable` by `run_all.sh` (see T03). On its own, next to a running simulation:
 
 ```bash
-ros2 launch world_symbolic_perception table_learning.launch.py [output_dir:=...] [load_dataset:=true]
+# from final/src; output_dir keeps the results in the repo
+ros2 launch world_symbolic_perception table_learning.launch.py \
+  output_dir:=$PWD/world_symbolic_perception/results/table_learning [load_dataset:=true]
 ```
 
 `load_dataset:=true` starts from the samples a previous run saved, so the robot keeps learning across runs.
@@ -235,7 +237,8 @@ In separate terminals (sourcing `/opt/ros/humble/setup.bash` and `<YOUR_ROS2_WS>
    ```
 2. **Terminal 2 — Table Learning Node (T02):**
    ```bash
-   ros2 launch world_symbolic_perception table_learning.launch.py
+   ros2 launch world_symbolic_perception table_learning.launch.py \
+     output_dir:=<YOUR_ROS2_WS>/world_symbolic_perception/results/table_learning
    ```
 3. **Terminal 3 — Behaviour Tree Executor:**
    ```bash

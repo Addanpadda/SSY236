@@ -1,0 +1,339 @@
+{
+ "metrics": {
+  "labelled_frames": 15,
+  "model_version": 2,
+  "samples": {
+   "table": 8574,
+   "other": 50000
+  },
+  "baseline": {
+   "confusion": [
+    [
+     275942,
+     9
+    ],
+    [
+     369,
+     8205
+    ]
+   ],
+   "accuracy": 0.9986714699938494,
+   "precision": 0.9989043097151206,
+   "recall": 0.956962911126662,
+   "f1": 0.9774839170836311
+  },
+  "tree": {
+   "confusion": [
+    [
+     67047,
+     30
+    ],
+    [
+     67,
+     7179
+    ]
+   ],
+   "accuracy": 0.9986948858361476,
+   "precision": 0.9958385351643778,
+   "recall": 0.9907535191829975,
+   "f1": 0.9932895191975095
+  }
+ },
+ "frames": [
+  {
+   "frame": 0,
+   "time": 3163.47,
+   "model_version": 0,
+   "table_pixels": 0,
+   "pixels": 19200,
+   "baseline_cm": [
+    [
+     19200,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "frame": 1,
+   "time": 3164.97,
+   "model_version": 0,
+   "table_pixels": 0,
+   "pixels": 19200,
+   "baseline_cm": [
+    [
+     19200,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "frame": 2,
+   "time": 3166.35,
+   "model_version": 0,
+   "table_pixels": 0,
+   "pixels": 19200,
+   "baseline_cm": [
+    [
+     19200,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "frame": 3,
+   "time": 3167.66,
+   "model_version": 0,
+   "table_pixels": 0,
+   "pixels": 19200,
+   "baseline_cm": [
+    [
+     19200,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "frame": 4,
+   "time": 3168.72,
+   "model_version": 0,
+   "table_pixels": 0,
+   "pixels": 19200,
+   "baseline_cm": [
+    [
+     19200,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "frame": 5,
+   "time": 3169.97,
+   "model_version": 0,
+   "table_pixels": 0,
+   "pixels": 19200,
+   "baseline_cm": [
+    [
+     19200,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "frame": 6,
+   "time": 3171.03,
+   "model_version": 0,
+   "table_pixels": 0,
+   "pixels": 19200,
+   "baseline_cm": [
+    [
+     19200,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "frame": 7,
+   "time": 3172.2,
+   "model_version": 0,
+   "table_pixels": 0,
+   "pixels": 19200,
+   "baseline_cm": [
+    [
+     19200,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "frame": 8,
+   "time": 3173.2,
+   "model_version": 0,
+   "table_pixels": 0,
+   "pixels": 19200,
+   "baseline_cm": [
+    [
+     19200,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "frame": 9,
+   "time": 3174.43,
+   "model_version": 0,
+   "table_pixels": 118,
+   "pixels": 19025,
+   "baseline_cm": [
+    [
+     18907,
+     0
+    ],
+    [
+     0,
+     118
+    ]
+   ]
+  },
+  {
+   "frame": 10,
+   "time": 3176.28,
+   "model_version": 0,
+   "table_pixels": 1210,
+   "pixels": 18377,
+   "baseline_cm": [
+    [
+     17163,
+     4
+    ],
+    [
+     36,
+     1174
+    ]
+   ]
+  },
+  {
+   "frame": 11,
+   "time": 3177.51,
+   "model_version": 1,
+   "table_pixels": 1653,
+   "pixels": 18386,
+   "baseline_cm": [
+    [
+     16732,
+     1
+    ],
+    [
+     53,
+     1600
+    ]
+   ],
+   "tree_cm": [
+    [
+     16727,
+     6
+    ],
+    [
+     16,
+     1637
+    ]
+   ]
+  },
+  {
+   "frame": 12,
+   "time": 3178.56,
+   "model_version": 1,
+   "table_pixels": 2034,
+   "pixels": 18506,
+   "baseline_cm": [
+    [
+     16470,
+     2
+    ],
+    [
+     78,
+     1956
+    ]
+   ],
+   "tree_cm": [
+    [
+     16468,
+     4
+    ],
+    [
+     21,
+     2013
+    ]
+   ]
+  },
+  {
+   "frame": 13,
+   "time": 3180.26,
+   "model_version": 1,
+   "table_pixels": 2009,
+   "pixels": 18681,
+   "baseline_cm": [
+    [
+     16670,
+     2
+    ],
+    [
+     123,
+     1886
+    ]
+   ],
+   "tree_cm": [
+    [
+     16668,
+     4
+    ],
+    [
+     30,
+     1979
+    ]
+   ]
+  },
+  {
+   "frame": 14,
+   "time": 3181.35,
+   "model_version": 2,
+   "table_pixels": 1550,
+   "pixels": 18750,
+   "baseline_cm": [
+    [
+     17200,
+     0
+    ],
+    [
+     79,
+     1471
+    ]
+   ],
+   "tree_cm": [
+    [
+     17184,
+     16
+    ],
+    [
+     0,
+     1550
+    ]
+   ]
+  }
+ ]
+}
