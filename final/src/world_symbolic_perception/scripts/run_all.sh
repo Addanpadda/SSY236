@@ -11,6 +11,7 @@
 #
 # Ctrl+C stops everything this script started.
 # The detected table colour is published on /table_detection/image (e.g. ros2 run rqt_image_view rqt_image_view).
+# GoToTable also starts the table learning node (T02); its online evaluation is written to ~/.ros/table_learning.
 
 set -uo pipefail
 
@@ -28,7 +29,7 @@ while [[ $# -gt 0 ]]; do
         --build) BUILD="selected" ;;
         --build-all) BUILD="all" ;;
         --tree) TREE="${2:-}"; shift ;;
-        -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
         *) echo "Unknown argument: $1" >&2; exit 1 ;;
     esac
     shift
@@ -131,7 +132,13 @@ if [[ "$TREE" == "WorldPerception" ]]; then
     start kb_debugger python3 "$KB_TEST_DIR/kb_state_debugger.py"
 fi
 
-# --- 3. Behaviour tree executor + trigger the tree ---------------------------------------------
+# --- 3. Table learning node (T02: learns to recognise the table online; GoToTable steers with it) ---
+if [[ "$TREE" == "GoToTable" ]]; then
+    start table_learning ros2 launch "$PKG" table_learning.launch.py
+    wait_for "the table learning node" 120 has_topic /table_learning/detection
+fi
+
+# --- 4. Behaviour tree executor + trigger the tree ---------------------------------------------
 start tree_executor ros2 launch "$PKG" tree_executor.launch.xml
 wait_for "the behaviour tree action server" 180 has_action /behaviour_tree_server
 start "tree_$TREE" ros2 action send_goal /behaviour_tree_server \
@@ -139,5 +146,6 @@ start "tree_$TREE" ros2 action send_goal /behaviour_tree_server \
 
 say "Stack is up. Logs: $LOG_DIR   (e.g. tail -f $LOG_DIR/tree_executor.log)"
 say "Table detection image: ros2 run rqt_image_view rqt_image_view /table_detection/image"
+[[ "$TREE" == "GoToTable" ]] && say "Learning node: /table_learning/image, /table_learning/metrics; results in ~/.ros/table_learning"
 say "Press Ctrl+C to stop everything."
 while true; do sleep 3600; done

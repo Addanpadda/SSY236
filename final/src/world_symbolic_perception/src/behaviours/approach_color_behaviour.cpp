@@ -3,8 +3,6 @@
 
 #include <cmath>
 
-#include "world_symbolic_perception/table_tree.hpp"
-
 using namespace std::chrono_literals;
 
 ApproachColorBehaviour::ApproachColorBehaviour(const std::string& name, const NodeConfig& conf, const RosNodeParams& params)
@@ -12,8 +10,10 @@ ApproachColorBehaviour::ApproachColorBehaviour(const std::string& name, const No
 {
     std::string image_topic = "/head_front_camera/rgb/image_raw";
     std::string cmd_vel_topic = "/mobile_base_controller/cmd_vel_unstamped";
+    std::string learning_topic = "/table_learning/detection";
     this->getInput("image_topic", image_topic);
     this->getInput("cmd_vel_topic", cmd_vel_topic);
+    this->getInput("learning_topic", learning_topic);
 
     // Sensor-data QoS (best effort) can receive from both best-effort and reliable publishers
     this->image_sub = this->node->create_subscription<sensor_msgs::msg::Image>(
@@ -22,6 +22,9 @@ ApproachColorBehaviour::ApproachColorBehaviour(const std::string& name, const No
     this->model_states_sub = this->node->create_subscription<gazebo_msgs::msg::ModelStates>(
         "/gazebo/model_states", 1,
         std::bind(&ApproachColorBehaviour::on_model_states, this, std::placeholders::_1));
+    this->learning_sub = this->node->create_subscription<world_symbolic_perception::msg::TableDetection>(
+        learning_topic, 10,
+        std::bind(&ApproachColorBehaviour::on_learned_detection, this, std::placeholders::_1));
     this->cmd_vel_pub = this->node->create_publisher<geometry_msgs::msg::Twist>(cmd_vel_topic, 10);
     this->detection_pub = this->node->create_publisher<sensor_msgs::msg::Image>("/table_detection/image", 1);
 
@@ -38,10 +41,13 @@ PortsList ApproachColorBehaviour::providedPorts()
 {
     return { InputPort<std::string>("image_topic", "/head_front_camera/rgb/image_raw", "Camera image topic"),
              InputPort<std::string>("cmd_vel_topic", "/mobile_base_controller/cmd_vel_unstamped", "Velocity command topic"),
-             InputPort<bool>("use_learned_classifier", true,
-                             "Recognise the table with the decision tree learned from labelled pixels (table_tree.hpp, "
-                             "see learning/); false = use the hand-tuned hue/sat/val range below"),
-             // Light wood table top, measured from train.png: hue ~41 deg, saturation ~0.5, value ~0.57
+             InputPort<bool>("use_learning_node", true,
+                             "Steer with the table learning node's detections (scripts/table_learning_node.py) while it "
+                             "is running (before its first model: keep searching); otherwise, or when false, use the "
+                             "hand-tuned hue/sat/val range below"),
+             InputPort<std::string>("learning_topic", "/table_learning/detection", "TableDetection topic of the learning node"),
+             // Fallback when the learning node is not running. Light wood table top, measured from a camera
+             // image: hue ~41 deg, saturation ~0.5, value ~0.57
              InputPort<double>("hue_min", 35.0, "Lowest hue of the target colour (degrees)"),
              InputPort<double>("hue_max", 48.0, "Highest hue of the target colour (degrees)"),
              InputPort<double>("sat_min", 0.40, "Lowest saturation of the target colour (0-1)"),
@@ -75,11 +81,11 @@ void ApproachColorBehaviour::on_image(const sensor_msgs::msg::Image::SharedPtr m
         return;
     }
 
-    const bool learned = this->use_learned.load();
-    const color_detector::RangeClassifier hand_tuned{ this->range };
-    const auto is_table = [&](double h, double s, double v) {
-        return learned ? table_tree::is_table(h, s, v) : hand_tuned(h, s, v);
-    };
+    color_detector::RangeClassifier is_table;
+    {
+        std::lock_guard<std::mutex> lock(this->mutex);
+        is_table.range = this->range;
+    }
 
     const auto blob = color_detector::detect(msg->data.data(), msg->width, msg->height, msg->step,
                                              channels, bgr, is_table, this->min_area);
@@ -100,11 +106,18 @@ void ApproachColorBehaviour::on_image(const sensor_msgs::msg::Image::SharedPtr m
     std::lock_guard<std::mutex> lock(this->mutex);
     this->latest_blob = blob;
     this->latest_blob_time = std::chrono::steady_clock::now();
-    if (blob.found)
-    {
-        this->last_found_time = this->latest_blob_time;
-        this->last_center_x = blob.center_x;
-    }
+}
+
+void ApproachColorBehaviour::on_learned_detection(const world_symbolic_perception::msg::TableDetection::SharedPtr msg)
+{
+    std::lock_guard<std::mutex> lock(this->mutex);
+    this->node_ready = msg->model_ready;
+    this->node_blob.found = msg->model_ready && msg->table_visible;  // no model yet: "not seen" -> keep searching
+    this->node_blob.area_fraction = msg->area_fraction;
+    this->node_blob.center_x = msg->center_x;
+    this->node_msg_time = std::chrono::steady_clock::now();
+    this->node_model_version = msg->model_version;
+    this->node_labelled_frames = msg->labelled_frames;
 }
 
 void ApproachColorBehaviour::on_model_states(const gazebo_msgs::msg::ModelStates::SharedPtr msg)
@@ -150,9 +163,8 @@ NodeStatus ApproachColorBehaviour::onStart()
     this->getInput("sat_max", this->range.sat_max);
     this->getInput("val_min", this->range.val_min);
     this->getInput("val_max", this->range.val_max);
-    bool learned = true;
-    this->getInput("use_learned_classifier", learned);
-    this->use_learned.store(learned);
+    this->use_learning_node = true;
+    this->getInput("use_learning_node", this->use_learning_node);
     this->getInput("min_area", this->min_area);
     this->getInput("target_model", this->target_model);
     this->getInput("robot_model", this->robot_model);
@@ -166,6 +178,10 @@ NodeStatus ApproachColorBehaviour::onStart()
         std::lock_guard<std::mutex> lock(this->mutex);
         this->latest_blob = color_detector::Blob();
         this->latest_blob_time = std::chrono::steady_clock::time_point();
+        this->node_blob = color_detector::Blob();
+        this->node_msg_time = std::chrono::steady_clock::time_point();
+        this->node_ready = false;
+        this->active_source.clear();
         this->last_found_time = std::chrono::steady_clock::time_point();
         this->last_center_x = 0.0;
         this->last_annotate = std::chrono::steady_clock::time_point();
@@ -173,8 +189,8 @@ NodeStatus ApproachColorBehaviour::onStart()
         this->running = true;
     }
     this->start_time = std::chrono::steady_clock::now();
-    if (learned)
-        RCLCPP_INFO(this->node->get_logger(), "Searching for the table with the learned decision tree...");
+    if (this->use_learning_node)
+        RCLCPP_INFO(this->node->get_logger(), "Searching for the table (learning node, fallback: hand-tuned colour range)...");
     else
         RCLCPP_INFO(this->node->get_logger(), "Searching for the target colour (hue %.0f-%.0f)...",
                     this->range.hue_min, this->range.hue_max);
@@ -194,16 +210,39 @@ NodeStatus ApproachColorBehaviour::onRunning()
     color_detector::Blob blob;
     bool fresh;
     double distance;
-    double since_found_s;
-    double last_center_x;
+    std::string source, model_info;
     {
         std::lock_guard<std::mutex> lock(this->mutex);
-        blob = this->latest_blob;
-        fresh = (now - this->latest_blob_time) < 1500ms;  // no recent image -> treat as not seen
+        // The learning node's decision while it is sending; else the local classifier
+        if (this->use_learning_node && (now - this->node_msg_time) < 1500ms)
+        {
+            blob = this->node_blob;
+            fresh = true;
+            source = this->node_ready ? "learning node" : "learning node (no model yet: searching to learn)";
+            if (this->node_ready)
+                model_info = " (model v" + std::to_string(this->node_model_version) + ", learned from " +
+                             std::to_string(this->node_labelled_frames) + " frames)";
+        }
+        else
+        {
+            blob = this->latest_blob;
+            fresh = (now - this->latest_blob_time) < 1500ms;  // no recent image -> treat as not seen
+            source = "hand-tuned colour range";
+        }
         distance = ((now - this->distance_time) < 2s) ? this->distance_to_target : -1.0;
-        since_found_s = std::chrono::duration<double>(now - this->last_found_time).count();
-        last_center_x = this->last_center_x;
     }
+    if (source != this->active_source)
+    {
+        RCLCPP_INFO(this->node->get_logger(), "Finding the table with: %s%s", source.c_str(), model_info.c_str());
+        this->active_source = source;
+    }
+    if (fresh && blob.found)
+    {
+        this->last_found_time = now;
+        this->last_center_x = blob.center_x;
+    }
+    const double since_found_s = std::chrono::duration<double>(now - this->last_found_time).count();
+    const double last_center_x = this->last_center_x;
 
     // Arrived? (distance comes from Gazebo, see the class comment)
     if (distance >= 0.0 && distance <= this->stop_distance)

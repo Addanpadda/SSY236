@@ -47,7 +47,7 @@ inline void rgb_to_hsv(double r, double g, double b, double& h, double& s, doubl
 
 /**
  * Finds the pixels of a raw 8-bit image (rgb8/bgr8: 3 channels, rgba8/bgra8: 4 channels) that
- * `is_target(hue, sat, val)` accepts (a RangeClassifier, or the learned table_tree::is_table). Only every `stride`-th pixel in x and y is looked at, for speed.
+ * `is_target(hue, sat, val)` accepts (e.g. a RangeClassifier). Only every `stride`-th pixel in x and y is looked at, for speed.
  * `found` is true when at least `min_area_fraction` of the sampled pixels match.
  */
 template <typename PixelClassifier>

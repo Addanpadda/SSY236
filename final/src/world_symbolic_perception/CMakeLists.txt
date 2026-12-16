@@ -39,7 +39,9 @@ include_directories(include)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/Object.msg"
+  "msg/TableDetection.msg"
   DEPENDENCIES
+    std_msgs
     geometry_msgs
     vision_msgs
 )
@@ -120,6 +122,7 @@ install(TARGETS
 
 install(PROGRAMS
   scripts/prolog_inference_node.py
+  scripts/table_learning_node.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
