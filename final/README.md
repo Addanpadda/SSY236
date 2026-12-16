@@ -3,14 +3,14 @@
 ROS 2 Humble implementation for the **SSY236 Final Project: Autonomous Decision-Making** on the TIAGo (`omni_base`) robot in Gazebo Classic. The package combines:
 
 - **T01 — Symbolic Reasoning & Ontology:** A Protégé OWL ontology (`ontology/robot_environment.owl`), a SWI-Prolog inference engine (`prolog/environment_inference.pl`), and a live ROS 2 runtime inference node (`scripts/prolog_inference_node.py`) connected to the MongoDB Knowledge Base (`kb_interface`).
-- **T02 — Machine Learning & Evaluation:** A `scikit-learn` Decision Tree classifier (`learning/train_table_classifier.py`) trained on labelled HSV camera pixels to detect the cafe table top, evaluated with held-out-image confusion matrices and exported to C++ (`include/world_symbolic_perception/table_tree.hpp`).
+- **T02 — Machine Learning & Evaluation:** An online learning node (`scripts/table_learning_node.py`) that labels the head camera's pixels itself (depth + Gazebo ground truth), learns a `scikit-learn` Decision Tree that recognises the cafe table top from pixel colour while the robot runs, and publishes its decisions on `/table_learning/detection`. It evaluates itself with test-then-train (prequential) confusion matrices against the hand-tuned colour range.
 - **T03 — Perception–Action Loop:** A real-time camera perception and visual-servoing Behaviour Tree (`GoToTable` via `ApproachColorBehaviour` and `color_detector.hpp`) using `/head_front_camera/rgb/image_raw` to locate and approach the cafe table while publishing annotated detection images on `/table_detection/image`.
 
 ---
 
 ## Demo Video
 
-- **YouTube Link:** `<INSERT_YOUTUBE_VIDEO_LINK_HERE>`
+- **YouTube Link:** [https://youtu.be/Z0-JhP_DIX8](https://youtu.be/Z0-JhP_DIX8)
 
 ---
 
@@ -24,6 +24,40 @@ Parts of the code, configuration, and documentation in this project were generat
   - Claude Code product page: [https://claude.ai/product/claude-code](https://claude.ai/product/claude-code)
 
 Files modified or created with AI assistance include header comments where applicable (e.g., `prolog/environment_inference.pl`). All of the AI generated files have been revised and checked and include a date for with this.
+
+---
+
+## Dependencies
+
+The devcontainer (`.devcontainer/Dockerfile`, based on `osrf/ros:humble-desktop`) installs everything below except where noted. Rebuild it (**Dev Containers: Rebuild Container**) after the Dockerfile changes.
+
+**ROS 2 Humble packages (apt)**
+
+| Package | Used for |
+|---|---|
+| `ros-humble-tiago-simulation`, `ros-humble-omni-base-gazebo`, `ros-humble-pal-gazebo-worlds`, `ros-humble-launch-pal` | TIAGo (`omni_base`) in Gazebo Classic |
+| `ros-humble-gazebo-ros-pkgs`, `ros-humble-gazebo-msgs` | Gazebo–ROS bridge, `/gazebo/model_states` |
+| `ros-humble-behaviortree-cpp` | BehaviorTree.CPP v4, needed to build `behaviortree_ros2` |
+| `ros-humble-vision-msgs` | bounding boxes from `gazebo_bbox_plugin` |
+| `ros-humble-tf2-tools` | TF debugging |
+| `python3-colcon-common-extensions` | building the workspace |
+| `ros-humble-teleop-twist-keyboard`, `ros-humble-rqt-image-view` | driving TIAGo by hand, viewing camera images (part of `humble-desktop`) |
+
+**Python (apt)**
+
+| Package | Used for |
+|---|---|
+| `python3-sklearn`, `python3-numpy`, `python3-matplotlib` | T02 table learning node (decision tree, evaluation plots) |
+| `python3-pymongo`, `python3-termcolor` | `kb_interface` (T01 knowledge base) |
+
+**Not installed by the devcontainer**
+
+| Dependency | Used for |
+|---|---|
+| SWI-Prolog (`swipl`, e.g. `apt install swi-prolog-nox`) | T01 Prolog inference (`prolog_inference_node.py`) |
+| MongoDB on `127.0.0.1:27017` (e.g. `docker run -d -p 27017:27017 mongo:6`) | T01 knowledge base, `WorldPerception` tree |
+
+**Source packages in this workspace (`final/src`)**: `BehaviorTree.ROS2` (`behaviortree_ros2`, `btcpp_ros2_interfaces`, `btcpp_ros2_samples`), `ssy236-dependencies` (`gazebo_bbox_plugin`, `kb_interface`, `robot_swiss_knife_msgs`) and `world_symbolic_perception`.
 
 ---
 
@@ -133,23 +167,48 @@ As TIAGo approaches the tables, `WorldPerception` inserts observed spatial relat
 
 ---
 
-### T02 — Decision Tree Learning & Evaluation
+### T02 — Online Decision Tree Learning & Evaluation
 
-To reproduce the Decision Tree training, held-out-image cross-validation, confusion matrices, and C++ header generation (`include/world_symbolic_perception/table_tree.hpp`):
+#### 1. The problem
+
+The `GoToTable` tree drives TIAGo to the light-wood cafe table. To do that the robot must find the table in its head camera image: for each pixel, decide from its colour (hue, saturation, value) whether it is the table top or something else (floor, walls, the other table, the bowl, the bookshelf...). The fraction of table pixels and their mean horizontal position tell the robot whether the table is in view and which way to steer. A hand-tuned colour range has to be re-tuned for every world and lighting condition. Instead, the robot **learns** the classifier from its own camera while it runs.
+
+#### 2. The learning node (`scripts/table_learning_node.py`)
+
+| | |
+|---|---|
+| **Observations** | head camera RGB + depth image, camera intrinsics, TF base → camera, robot pose and the table's 3D bounding box from Gazebo |
+| **Labels (self-supervised)** | about once a second the node back-projects the sampled pixels with their depth into the world. A pixel whose 3D point lies on the table-top surface (inside the table's box in x/y, within 2 cm of its top height) is *table*. Points near the edge of the top, or just above or below it, are left unlabelled. Everything else is *other*. Gazebo's ground truth is the teacher, so nobody has to draw labels by hand. |
+| **Learning** | the pixel colours go into a sample store (one reservoir per class, up to 50 000 samples each, so old and new views are both kept). Every 3 labelled frames the node refits a **decision tree** (scikit-learn, depth ≤ 4, balanced class weights) |
+| **Decision** | for every camera image the current tree classifies the pixels. The node publishes `/table_learning/detection` (`msg/TableDetection.msg`: model ready, table visible, area, horizontal offset) |
+| **Acting on it** | `ApproachColorBehaviour` steers with these detections. Until the first model is ready it keeps rotating, which is how the node gets to see the table. If the node is not running, the behaviour falls back to the hand-tuned colour range |
+
+`/table_learning/image` shows what the node sees: magenta = predicted table, green dots = pixels labelled *table*, yellow dots = not labelled.
+
+#### 3. Evaluation
+
+The node scores itself **test-then-train** (prequential evaluation, the usual method for online learning). Every labelled frame is first classified by the current tree, which has never seen that frame, and only then added to the training data. It keeps running confusion matrices for the learned tree and, on the same pixels, for the hand-tuned colour range (the baseline), plus accuracy, precision, recall and F1. The results are:
+
+- published as JSON on `/table_learning/metrics` after every labelled frame
+- written to `~/.ros/table_learning/` (launch argument `output_dir`) after every retraining and on shutdown: `online_metrics.md`, `confusion_matrices.png`, `learning_curve.png` (F1 over the last 5 frames vs. frame number), `tree.txt` (the current tree), `online_metrics.json` (per-frame counts) and `dataset.npz` (the sample store)
+
+Because the table covers only a few percent of the image, accuracy is always close to 1. Look at precision, recall and F1, which ignore the huge "true other" cell.
+
+#### Running it
+
+The learning node is started together with `GoToTable` by `run_all.sh` (see T03). On its own, next to a running simulation:
 
 ```bash
-cd <YOUR_ROS2_WS>/world_symbolic_perception/learning   # or src/world_symbolic_perception/learning
-python3 -m venv .venv
-.venv/bin/pip install numpy pillow scikit-learn matplotlib
-.venv/bin/python train_table_classifier.py
+ros2 launch world_symbolic_perception table_learning.launch.py [output_dir:=...] [load_dataset:=true]
 ```
 
-This generates:
-- `learning/results/metrics.md` — per-fold and pooled confusion matrices, accuracy, precision, recall, F1, image-level detection results, and comparison against the hand-tuned HSV baseline.
-- `learning/results/confusion_matrices.png`, `tree.png`, `tree.txt`, `masks.png`.
-- `include/world_symbolic_perception/table_tree.hpp` — compiled into `ApproachColorBehaviour` (`use_learned_classifier` defaults to `true`). Rebuild the ROS 2 package after retraining.
+`load_dataset:=true` starts from the samples a previous run saved, so the robot keeps learning across runs.
 
-See [learning/README.md](learning/README.md) for full details on the dataset, labels, evaluation protocol, and limitations.
+#### Limits
+
+- Consecutive frames look alike (and once the robot has arrived it sees the same view over and over), so the prequential numbers are optimistic. Moving the robot around more gives a fairer picture.
+- The labels need Gazebo's ground truth (the robot's pose and the table's bounding box), so this self-supervision works in simulation only. On a real robot the labels would have to come from somewhere else, e.g. a map with the table's position plus localisation.
+- Colour alone cannot tell apart two objects of the same colour. The tree only works because nothing else in this world has the table top's colour.
 
 ---
 
@@ -163,7 +222,7 @@ From `final/src`:
 ./world_symbolic_perception/scripts/run_all.sh --build --tree GoToTable
 ```
 
-This builds `behaviortree_ros2` and `world_symbolic_perception`, launches Gazebo + TIAGo in `custom_world`, starts `tree_executor`, and sends the `GoToTable` action goal.
+This builds `behaviortree_ros2` and `world_symbolic_perception`, launches Gazebo + TIAGo in `custom_world`, starts the table learning node (T02) and `tree_executor`, and sends the `GoToTable` action goal. Use `--build-all` the first time in a fresh workspace.
 
 #### Option B — Manual Multi-Terminal Launch
 
@@ -174,27 +233,32 @@ In separate terminals (sourcing `/opt/ros/humble/setup.bash` and `<YOUR_ROS2_WS>
    ros2 launch world_symbolic_perception tiago_gazebo.launch.py \
      is_public_sim:=True base_type:=omni_base world_name:=custom_world
    ```
-2. **Terminal 2 — Behaviour Tree Executor:**
+2. **Terminal 2 — Table Learning Node (T02):**
+   ```bash
+   ros2 launch world_symbolic_perception table_learning.launch.py
+   ```
+3. **Terminal 3 — Behaviour Tree Executor:**
    ```bash
    ros2 launch world_symbolic_perception tree_executor.launch.xml
    ```
-3. **Terminal 3 — Trigger `GoToTable`:**
+4. **Terminal 4 — Trigger `GoToTable`:**
    ```bash
    ros2 action send_goal /behaviour_tree_server \
      btcpp_ros2_interfaces/action/ExecuteTree "{target_tree: GoToTable}"
    ```
-4. **Terminal 4 (Optional) — View Live Table Detection Image:**
+5. **Terminal 5 (Optional) — View what the learning node sees:**
    ```bash
-   ros2 run rqt_image_view rqt_image_view /table_detection/image
+   ros2 run rqt_image_view rqt_image_view /table_learning/image
    ```
 
-Expected behaviour: TIAGo rotates in place until the learned Decision Tree (`table_tree::is_table`) detects the cafe table top in `/head_front_camera/rgb/image_raw`, steers to keep the detected region centred, drives toward the cafe table, and stops cleanly within `stop_distance = 1.00 m` of `bowl` (returning `SUCCESS`).
+Expected behaviour: TIAGo rotates in place while the learning node has no model yet (`Finding the table with: learning node (no model yet: searching to learn)`). Once the table has been in view, the node trains its first decision tree, and TIAGo steers to keep the detected table top centred, drives toward the cafe table, and stops within `stop_distance = 1.00 m` of `bowl` (returning `SUCCESS`). The node keeps retraining during the approach.
 
 ---
 
 ## Troubleshooting
 
 - **MongoDB connection error:** Ensure `mongod` is listening on `127.0.0.1:27017` before launching `kb_interface` or `--tree WorldPerception`.
+- **`behaviortree_cpp` not found when building, or `No module named 'sklearn'` from the learning node:** the devcontainer was built from an older Dockerfile. Rebuild it (**Dev Containers: Rebuild Container**), see [Dependencies](#dependencies).
 - **`bt_plugins` directory missing at startup:** Create `install/behaviortree_cpp/share/behaviortree_cpp/bt_plugins` inside your workspace before running `tree_executor`.
 - **Stale Gazebo processes:** If Gazebo fails to restart cleanly, run `pkill -9 -x gzserver; pkill -9 -x gzclient` before relaunching.
 - **Custom `.owl` ontology path:** Override the ontology path when launching T01 via:

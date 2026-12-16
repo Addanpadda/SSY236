@@ -23,4 +23,4 @@ From `final/src` inside the devcontainer:
 ```
 ./world_symbolic_perception/scripts/run_all.sh --build --tree GoToTable
 ```
-This starts Gazebo, the table learning node, the tree executor and sends the tree. The learning node (T02) learns to recognise the table from the camera while the robot searches, and the tree steers with its detections; see `final/src/world_symbolic_perception/LEARNING.md`. Its view is on `/table_learning/image`, its online evaluation in `~/.ros/table_learning/`. Use `--tree WorldPerception` for the original continuous perception tree (needs MongoDB on `localhost:27017`).
+This starts Gazebo, the table learning node, the tree executor and sends the tree. The learning node (T02) learns to recognise the table from the camera while the robot searches, and the tree steers with its detections; see the T02 section of `final/README.md`. Its view is on `/table_learning/image`, its online evaluation in `~/.ros/table_learning/`. Use `--tree WorldPerception` for the original continuous perception tree (needs MongoDB on `localhost:27017`).
